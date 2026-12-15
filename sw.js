@@ -1,5 +1,5 @@
 /* 離線快取（網路優先）：有網路時永遠取最新版，離線時改用快取，讓 PWA 在手機上可離線開啟 */
-const CACHE = 'threadread-v4';
+const CACHE = 'threadread-v5';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css',

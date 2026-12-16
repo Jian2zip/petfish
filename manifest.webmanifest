@@ -1,13 +1,13 @@
 {
-  "name": "Inbox-Zero Reader × ThreadRead",
-  "short_name": "ThreadRead",
-  "description": "雙介面 EPUB 電子書閱讀與知識筆記：郵件收件匣與串文動態流兩種模式。",
+  "name": "Jmail",
+  "short_name": "Jmail",
+  "description": "Jmail：以電子郵件與串文動態流兩種介面閱讀 EPUB、整理劃線與讀書筆記。",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F6F8FC",
+  "background_color": "#FFFFFF",
   "theme_color": "#F6F8FC",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

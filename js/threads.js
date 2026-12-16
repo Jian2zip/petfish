@@ -1,4 +1,4 @@
-/* 模式 B：ThreadRead（Meta Threads 極簡單色）置中單欄殼層 */
+/* 模式 B：ThreadRead 動態牆（極簡單色社群介面）置中單欄殼層 */
 (function () {
   const U = R.u, S = R.S, A = R.A, ic = R.ic, esc = U.esc, V = R.v;
   const T = (R.threads = {});
@@ -9,7 +9,8 @@
     const view = ui.view;
     return '<div class="t-app">' + rail() +
       '<main class="t-main" ><div class="t-col">' +
-      (view === 'search' ? searchView() : view === 'bookmarks' ? bookmarksView() : view === 'graph' ? graphView() : feedView()) +
+      '<div class="t-mlogo" title="ThreadRead">' + R.logo.social(30) + '</div>' +
+      (view === 'search' ? searchView() : view === 'bookmarks' ? bookmarksView() : view === 'graph' ? graphView() : view === 'profile' ? profileView() : feedView()) +
       '</div></main>' +
       (ui.readerOpen && S.open.docId ? readerOverlay() : '') +
       (ui.modal ? composeModal() : '') + '</div>';
@@ -17,12 +18,13 @@
 
   function rail() {
     const b = (k, icon, label, act) => '<button class="t-rail-btn' + (t().view === k ? ' on' : '') + (k === 'compose' ? ' compose' : '') + '" data-act="' + (act || 't-view') + '" data-v="' + k + '" title="' + label + '">' + ic(icon, 24) + '</button>';
-    return '<aside class="t-rail"><div class="t-logo" title="ThreadRead">' + logo() + '</div>' +
-      '<div class="t-rail-mid">' + b('feed', 'home', 'Feed') + b('search', 'search', 'Search（/）') + b('compose', 'plus', 'Compose / Import（c）', 't-compose') + b('bookmarks', 'bookmark', 'Bookmarks：核心洞見與星標書目') + b('graph', 'graph', 'Knowledge Graph') + '</div>' +
-      '<div class="t-rail-bot"><button class="t-rail-btn" data-act="menu" data-menu="tierpop" title="字級 A- / A / A+">' + '<span class="t-aa">' + ({ sm: 'A-', md: 'A', lg: 'A+' })[S.prefs.fontSizeTier] + '</span></button>' +
-      '<button class="t-rail-btn" data-act="mode" data-mode="gmail" title="切換回 Inbox-Zero Reader（Ctrl+Shift+U）">' + ic('swap', 22) + '</button></div></aside>';
+    return '<aside class="t-rail"><button class="t-logo" data-act="t-view" data-v="feed" title="ThreadRead 首頁">' + R.logo.social(34) + '</button>' +
+      '<div class="t-rail-mid">' + b('feed', 'home', '首頁') + b('search', 'search', '搜尋（/）') + b('compose', 'plus', '建立串文（c）', 't-compose') + b('bookmarks', 'bookmark', '書籤') + b('graph', 'graph', '知識圖譜') + b('profile', 'user', '個人檔案') + '</div>' +
+      '<div class="t-rail-bot"><button class="t-rail-btn t-tier" data-act="menu" data-menu="tierpop" title="字級 A- / A / A+">' + '<span class="t-aa">' + ({ sm: 'A-', md: 'A', lg: 'A+' })[S.prefs.fontSizeTier] + '</span></button>' +
+      '<button class="t-rail-btn" data-act="mode" data-mode="gmail" title="切換至 Jmail（Ctrl+Shift+U）">' + ic('swap', 22) + '</button></div></aside>';
   }
-  const logo = () => '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#101010" stroke-width="2.4"/><path d="M14 7v14M9 10.5c3-1.5 7-1.5 10 0" fill="none" stroke="#101010" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const me = () => A.profile();
+  const meAv = (cls) => '<span class="av me ' + (cls || '') + '">' + esc(U.monogram(me().name)) + '</span>';
 
   /* ---------- Feed ---------- */
   function feedView() {
@@ -31,10 +33,10 @@
     if (ui.filterDoc) list = list.filter((d) => d.id === ui.filterDoc);
     if (ui.filterTag) list = list.filter((d) => d.tagIds.includes(ui.filterTag));
     const fl = ui.filterDoc ? A.doc(ui.filterDoc) && A.doc(ui.filterDoc).title.split('：')[0] : ui.filterTag ? (A.tag(ui.filterTag) || {}).name : '';
-    return '<div class="t-tabs"><button class="t-tab' + (ui.tab === 'stream' ? ' on' : '') + '" data-act="t-tab" data-tab="stream">Reading Stream</button><button class="t-tab' + (ui.tab === 'pinned' ? ' on' : '') + '" data-act="t-tab" data-tab="pinned">Pinned Threads</button>' +
+    return '<div class="t-tabs"><button class="t-tab' + (ui.tab === 'stream' ? ' on' : '') + '" data-act="t-tab" data-tab="stream">為你推薦</button><button class="t-tab' + (ui.tab === 'pinned' ? ' on' : '') + '" data-act="t-tab" data-tab="pinned">已按讚</button>' +
       '<button class="t-filter' + (fl ? ' on' : '') + '" data-act="menu" data-menu="tfilter" title="依書籍 / 標籤篩選">' + ic('filter', 16) + (fl ? '<span>' + esc(fl) + '</span>' : '') + '</button></div>' +
-      '<button class="t-composer" data-act="t-compose"><span class="av me">我</span><span>從書中摘錄一段，開始新的思想串…</span><span class="t-post sm">Post</span></button>' +
-      (list.length ? list.map(thread).join('') : '<div class="t-empty"><p>' + (ui.tab === 'pinned' ? '還沒有釘選的串文。點擊愛心即可把書籍釘選到這裡。' : '動態流是空的。') + '</p></div>');
+      '<button class="t-composer" data-act="t-compose">' + meAv() + '<span><b class="t-name">' + esc(me().name) + '</b><br>有什麼新鮮事？</span><span class="t-post sm">發佈</span></button>' +
+      (list.length ? list.map(thread).join('') : '<div class="t-empty"><p>' + (ui.tab === 'pinned' ? '還沒有按讚的串文。點愛心或點兩下貼文就會收進這裡。' : '目前沒有新的串文。') + '</p></div>');
   }
 
   function thread(d) {
@@ -43,7 +45,7 @@
   }
 
   function avatarFor(d) {
-    if (d.isNote) return '<span class="av me">我</span>';
+    if (d.isNote) return meAv();
     if (d.coverUrl) return '<span class="av img"><img src="' + esc(d.coverUrl) + '" alt=""></span>';
     return '<span class="av mono">' + esc(U.monogram(d.author)) + '</span>';
   }
@@ -52,11 +54,14 @@
     return tg ? '<button class="t-pill" data-act="t-filter-tag" data-id="' + tg.id + '">' + esc(tg.name) + '</button>' : '';
   }
   function actions(kind, id, on, extra) {
+    const n = (v) => (v ? '<span>' + v + '</span>' : '');
+    const replies = extra && extra.replies != null ? extra.replies : kind === 'note' ? A.children(id).length : 0;
+    const likes = (on ? 1 : 0) + (kind === 'root' ? A.docNotes(id).filter((x) => x.isResonated).length : 0);
     return '<div class="t-acts">' +
-      '<button class="t-act' + (on ? ' on' : '') + '" data-act="' + (kind === 'root' ? 'star' : 'resonate') + '" data-id="' + id + '" title="' + (kind === 'root' ? '釘選為核心（Pinned）' : '共鳴 / 核心洞見') + '">' + ic('heart', 18) + '</button>' +
-      '<button class="t-act" data-act="t-reply" data-kind="' + kind + '" data-id="' + id + '" title="接續串文 / 回覆">' + ic('reply', 18) + (extra && extra.replies ? '<span>' + extra.replies + '</span>' : '') + '</button>' +
-      '<button class="t-act" data-act="t-repost" data-kind="' + kind + '" data-id="' + id + '" title="引用重述">' + ic('repost', 18) + '</button>' +
-      '<button class="t-act" data-act="t-export" data-kind="' + kind + '" data-id="' + id + '" title="複製 Markdown">' + ic('share', 18) + '</button></div>';
+      '<button class="t-act' + (on ? ' on' : '') + '" data-act="' + (kind === 'root' ? 'star' : 'resonate') + '" data-id="' + id + '" title="' + (on ? '收回讚' : '讚') + '" aria-pressed="' + !!on + '">' + ic('heart', 18) + n(likes) + '</button>' +
+      '<button class="t-act" data-act="t-reply" data-kind="' + kind + '" data-id="' + id + '" title="回覆">' + ic('reply', 18) + n(replies) + '</button>' +
+      '<button class="t-act" data-act="t-repost" data-kind="' + kind + '" data-id="' + id + '" title="轉發（引用）">' + ic('repost', 18) + n(A.reposts(kind, id)) + '</button>' +
+      '<button class="t-act" data-act="t-export" data-kind="' + kind + '" data-id="' + id + '" title="分享（複製 Markdown）">' + ic('share', 18) + '</button></div>';
   }
 
   function quoteCard(d, h) {
@@ -66,7 +71,7 @@
       '<div class="t-qc-h"><b>' + esc(d.title) + '</b><span class="t-badge">' + d.format.toUpperCase() + '</span></div>' +
       (chap ? '<div class="t-qc-sub">' + esc(chap) + '</div>' : '') +
       '<blockquote class="t-qc-q">' + esc(quote) + '</blockquote>' +
-      '<div class="t-qc-f"><span>' + (d.progressPercent ? Math.round(d.progressPercent) + '% · ' : '') + U.fmtMinShort(d.estimatedMinutes) + '</span><span class="t-open">開啟閱讀 →</span></div></div>';
+      '<div class="t-qc-f"><span>' + (d.progressPercent ? Math.round(d.progressPercent) + '% · ' : '') + U.fmtMinShort(d.estimatedMinutes) + '</span><span class="t-open">開啟閱讀</span></div></div>';
   }
   function noteQuoteCard(q) {
     if (!q) return '';
@@ -74,7 +79,7 @@
     if (q.hlId) { const h = A.hl(q.hlId); if (h) return quoteCard(d, h); }
     if (q.noteId) {
       const n = A.note(q.noteId);
-      if (n) return '<div class="t-qcard" data-act="t-open" data-id="' + d.id + '" tabindex="0"><div class="t-qc-h"><b>我</b><span class="t-qc-sub inline">於《' + esc(d.title.split('：')[0]) + '》的筆記</span></div><div class="t-qc-note">' + esc(U.plain(n.contentMarkdown)) + '</div></div>';
+      if (n) return '<div class="t-qcard" data-act="t-open" data-id="' + d.id + '" tabindex="0"><div class="t-qc-h"><b>' + esc(me().name) + '</b><span class="t-qc-sub inline">於《' + esc(d.title.split('：')[0]) + '》的筆記</span></div><div class="t-qc-note">' + esc(U.plain(n.contentMarkdown)) + '</div></div>';
     }
     return quoteCard(d, A.docHls(d.id).slice(-1)[0]);
   }
@@ -83,8 +88,8 @@
     const hls = A.docHls(d.id);
     const latest = hls.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
     const lead = d.isNote ? '<div class="t-text md">' + U.md(d.noteBody) + '</div>' : '<div class="t-text">' + esc(d.excerptSummary || '') + '</div>';
-    return '<div class="t-node root' + (line ? ' line' : '') + '"><div class="t-axis">' + avatarFor(d) + '</div><div class="t-body">' +
-      '<div class="t-head"><b class="t-name">' + esc(d.author) + '</b>' + pill(d) + '<span class="flex1"></span><span class="t-meta">' + (d.isNote ? U.fmtAgoShort(d.updatedAt) : U.fmtMinShort(d.estimatedMinutes)) + '</span>' +
+    return '<div class="t-node root' + (line ? ' line' : '') + '"><div class="t-axis">' + avatarFor(d) + '</div><div class="t-body" data-like="root:' + d.id + '">' +
+      '<div class="t-head"><b class="t-name">' + esc(d.isNote ? me().name : d.author) + '</b>' + pill(d) + '<span class="flex1"></span><span class="t-meta" title="' + esc(new Date(d.updatedAt || d.createdAt || Date.now()).toLocaleString('zh-TW')) + '">' + U.fmtAgoShort(d.updatedAt || d.createdAt) + '</span>' +
       '<button class="t-more" data-act="menu" data-menu="tmore" data-id="' + d.id + '" title="更多">' + ic('more', 18) + '</button></div>' +
       lead + (d.isNote ? noteQuoteCard(d.quote) : quoteCard(d, latest)) +
       actions('root', d.id, d.isStarred, { replies: A.docNotes(d.id).length }) + '</div></div>';
@@ -93,8 +98,8 @@
   function noteNode(n, d, line) {
     const h = n.highlightId ? A.hl(n.highlightId) : null;
     const kids = A.children(n.id);
-    return '<div class="t-node' + (line || kids.length ? ' line' : '') + '"><div class="t-axis"><span class="av me">我</span></div><div class="t-body">' +
-      '<div class="t-head"><b class="t-name">我</b><span class="t-meta">' + U.fmtAgoShort(n.createdAt) + '</span><span class="flex1"></span><button class="t-more" data-act="del-note" data-id="' + n.id + '" title="刪除">' + ic('x', 16) + '</button></div>' +
+    return '<div class="t-node' + (line || kids.length ? ' line' : '') + '"><div class="t-axis">' + meAv() + '</div><div class="t-body" data-like="note:' + n.id + '">' +
+      '<div class="t-head"><b class="t-name">' + esc(me().name) + '</b><span class="t-meta">' + U.fmtAgoShort(n.createdAt) + '</span><span class="flex1"></span><button class="t-more" data-act="del-note" data-id="' + n.id + '" title="刪除">' + ic('x', 16) + '</button></div>' +
       (h ? '<button class="t-mini-q" data-act="t-open" data-id="' + d.id + '" data-hl="' + h.id + '">' + esc(h.quotedText) + '</button>' : '') +
       '<div class="t-text md note">' + U.md(n.contentMarkdown) + '</div>' +
       actions('note', n.id, n.isResonated) +
@@ -103,12 +108,12 @@
   const arc = '<svg class="t-arc" width="58" height="30" viewBox="0 0 58 30" aria-hidden="true"><path d="M2 0 V8 Q2 22 16 22 H40" stroke="#E5E5E5" stroke-width="2" fill="none"/></svg>';
   function branch(n, kids, d) {
     const exp = t().expanded.includes(n.id) || kids.length === 1;
-    if (!exp) return '<button class="t-branch-toggle" data-act="t-expand" data-id="' + n.id + '">' + arc + '<span class="av-stack">' + kids.slice(0, 2).map(() => '<span class="av me xs">我</span>').join('') + '</span>顯示 ' + kids.length + ' 則延伸反思</button>';
-    return '<div class="t-branch">' + kids.map((k) => '<div class="t-bnode">' + arc + '<div class="t-axis"><span class="av me sm">我</span></div><div class="t-body">' +
-      '<div class="t-head"><b class="t-name">我</b><span class="t-meta">' + U.fmtAgoShort(k.createdAt) + '</span><span class="flex1"></span><button class="t-more" data-act="del-note" data-id="' + k.id + '" title="刪除">' + ic('x', 16) + '</button></div>' +
+    if (!exp) return '<button class="t-branch-toggle" data-act="t-expand" data-id="' + n.id + '">' + arc + '<span class="av-stack">' + kids.slice(0, 2).map(() => meAv('xs')).join('') + '</span>查看另外 ' + kids.length + ' 則回覆</button>';
+    return '<div class="t-branch">' + kids.map((k) => '<div class="t-bnode">' + arc + '<div class="t-axis">' + meAv('sm') + '</div><div class="t-body" data-like="note:' + k.id + '">' +
+      '<div class="t-head"><b class="t-name">' + esc(me().name) + '</b><span class="t-meta">' + U.fmtAgoShort(k.createdAt) + '</span><span class="flex1"></span><button class="t-more" data-act="del-note" data-id="' + k.id + '" title="刪除">' + ic('x', 16) + '</button></div>' +
       '<div class="t-text md note">' + U.md(k.contentMarkdown) + '</div>' + actions('note', k.id, k.isResonated) +
       (A.children(k.id).length ? branch(k, A.children(k.id), d) : '') + '</div></div>').join('') +
-      (kids.length > 1 ? '<button class="t-branch-toggle less" data-act="t-expand" data-id="' + n.id + '">收合延伸反思</button>' : '') + '</div>';
+      (kids.length > 1 ? '<button class="t-branch-toggle less" data-act="t-expand" data-id="' + n.id + '">隱藏回覆</button>' : '') + '</div>';
   }
 
   /* ---------- Search ---------- */
@@ -119,23 +124,41 @@
       const docs = S.docs.filter((d) => d.status !== 'draft' && (d.title + d.author + (d.excerptSummary || '') + (d.noteBody || '')).toLowerCase().includes(q));
       const hls = S.highlights.filter((h) => h.quotedText.toLowerCase().includes(q));
       const notes = S.notes.filter((n) => n.contentMarkdown.toLowerCase().includes(q));
-      res = sec('文獻', docs.map((d) => '<button class="t-res" data-act="t-open" data-id="' + d.id + '">' + avatarFor(d) + '<span><b>' + esc(d.title) + '</b><small>' + esc(d.author) + ' · ' + U.fmtMinShort(d.estimatedMinutes) + '</small></span></button>')) +
+      res = sec('串文', docs.map((d) => '<button class="t-res" data-act="t-open" data-id="' + d.id + '">' + avatarFor(d) + '<span><b>' + esc(d.title) + '</b><small>' + esc(d.author) + ' · ' + U.fmtMinShort(d.estimatedMinutes) + '</small></span></button>')) +
         sec('劃線金句', hls.map((h) => '<button class="t-res" data-act="t-open" data-id="' + h.bookId + '" data-hl="' + h.id + '"><span class="t-res-q">「' + esc(h.quotedText) + '」<small>' + esc((A.doc(h.bookId) || {}).title || '') + '</small></span></button>')) +
-        sec('思想鏈筆記', notes.map((n) => '<button class="t-res" data-act="t-focus" data-id="' + n.bookId + '"><span class="av me sm">我</span><span>' + esc(U.firstSentence(n.contentMarkdown, 90)) + '<small>' + esc((A.doc(n.bookId) || {}).title || '') + '</small></span></button>'));
+        sec('回覆', notes.map((n) => '<button class="t-res" data-act="t-focus" data-id="' + n.bookId + '">' + meAv('sm') + '<span>' + esc(U.firstSentence(n.contentMarkdown, 90)) + '<small>' + esc((A.doc(n.bookId) || {}).title || '') + '</small></span></button>'));
       if (!docs.length && !hls.length && !notes.length) res = '<div class="t-empty"><p>找不到「' + esc(t().searchQ) + '」</p></div>';
     }
-    return '<div class="t-page-h"><h2>Search</h2></div><div class="t-search">' + ic('search', 18) + '<input id="t-sq" data-input="tsearch" placeholder="搜尋書名、作者、劃線金句與筆記" value="' + esc(t().searchQ) + '" autocomplete="off"></div>' + res;
+    return '<div class="t-page-h"><h2>搜尋</h2></div><div class="t-search">' + ic('search', 18) + '<input id="t-sq" data-input="tsearch" placeholder="搜尋" aria-label="搜尋書名、作者、劃線金句與筆記" value="' + esc(t().searchQ) + '" autocomplete="off"></div>' + res;
   }
   const sec = (title, items) => (items.length ? '<div class="t-sec">' + title + '<span>' + items.length + '</span></div>' + items.join('') : '');
+
+  /* ---------- 個人檔案：串文 / 回覆 / 轉發 ---------- */
+  function profileView() {
+    const p = me(), tab = t().pfTab || 'threads';
+    const mine = S.docs.filter((d) => d.isNote && d.status !== 'draft');
+    const reposts = mine.filter((d) => d.quote);
+    const replies = S.notes.slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const books = S.docs.filter((d) => !d.isNote && !d.vault).length;
+    const tb = (k, l) => '<button class="t-tab' + (tab === k ? ' on' : '') + '" data-act="pf-tab" data-tab="' + k + '">' + l + '</button>';
+    let body;
+    if (tab === 'replies') body = replies.length ? replies.map((n) => { const d = A.doc(n.bookId); return d ? '<div class="t-thread"><div class="t-node"><div class="t-axis">' + meAv() + '</div><div class="t-body" data-like="note:' + n.id + '"><div class="t-head"><b class="t-name">' + esc(p.name) + '</b><span class="t-meta">' + U.fmtAgoShort(n.createdAt) + '</span></div><button class="t-replying" data-act="t-focus" data-id="' + d.id + '">回覆 ' + esc(d.isNote ? p.name : d.author) + '・《' + esc(d.title.split('：')[0]) + '》</button><div class="t-text md note">' + U.md(n.contentMarkdown) + '</div>' + actions('note', n.id, n.isResonated) + '</div></div></div>' : ''; }).join('') : '<div class="t-empty"><p>你還沒有回覆過任何串文。</p></div>';
+    else { const list = tab === 'reposts' ? reposts : mine; body = list.length ? list.map(thread).join('') : '<div class="t-empty"><p>' + (tab === 'reposts' ? '你還沒有轉發過任何內容。' : '你還沒有發佈任何串文。') + '</p></div>'; }
+    return '<section class="t-profile"><div class="t-pf-top"><div><h2>' + esc(p.name) + '</h2><div class="t-pf-handle">@' + esc(p.handle) + '</div></div><span class="av me t-pf-av">' + esc(U.monogram(p.name)) + '</span></div>' +
+      (p.bio ? '<p class="t-pf-bio">' + esc(p.bio) + '</p>' : '') +
+      '<div class="t-pf-stats">' + books + ' 本書 · ' + S.highlights.length + ' 則劃線 · ' + S.notes.length + ' 則回覆</div>' +
+      '<div class="t-pf-btns"><button class="t-pf-btn" data-act="pf-edit">編輯個人檔案</button><button class="t-pf-btn" data-act="set-export">匯出全部筆記</button></div></section>' +
+      '<div class="t-tabs t-pf-tabs">' + tb('threads', '串文') + tb('replies', '回覆') + tb('reposts', '轉發') + '</div>' + body;
+  }
 
   /* ---------- Bookmarks ---------- */
   function bookmarksView() {
     const notes = S.notes.filter((n) => n.isResonated).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     const books = S.docs.filter((d) => d.isStarred && d.status !== 'draft');
-    return '<div class="t-page-h"><h2>Bookmarks</h2><p>核心洞見與星標書目</p></div>' +
-      sec('核心洞見', notes.map((n) => { const d = A.doc(n.bookId); return '<div class="t-bm"><div class="t-bm-src" data-act="t-focus" data-id="' + n.bookId + '">' + esc(d ? d.title : '') + '</div><div class="t-text md note">' + U.md(n.contentMarkdown) + '</div>' + actions('note', n.id, true) + '</div>'; })) +
-      sec('星標書目', books.map((d) => '<button class="t-res" data-act="t-open" data-id="' + d.id + '">' + avatarFor(d) + '<span><b>' + esc(d.title) + '</b><small>' + esc(d.author) + ' · ' + Math.round(d.progressPercent || 0) + '%</small></span></button>')) +
-      (!notes.length && !books.length ? '<div class="t-empty"><p>點擊任一串文的愛心，就會收進這裡。</p></div>' : '');
+    return '<div class="t-page-h"><h2>書籤</h2><p>按讚的回覆與書籍</p></div>' +
+      sec('按讚的回覆', notes.map((n) => { const d = A.doc(n.bookId); return '<div class="t-bm"><div class="t-bm-src" data-act="t-focus" data-id="' + n.bookId + '">' + esc(d ? d.title : '') + '</div><div class="t-text md note">' + U.md(n.contentMarkdown) + '</div>' + actions('note', n.id, true) + '</div>'; })) +
+      sec('按讚的書', books.map((d) => '<button class="t-res" data-act="t-open" data-id="' + d.id + '">' + avatarFor(d) + '<span><b>' + esc(d.title) + '</b><small>' + esc(d.author) + ' · ' + Math.round(d.progressPercent || 0) + '%</small></span></button>')) +
+      (!notes.length && !books.length ? '<div class="t-empty"><p>點任一串文的愛心，或點兩下貼文，就會收進這裡。</p></div>' : '');
   }
 
   /* ---------- Knowledge Graph ---------- */
@@ -169,7 +192,7 @@
     const stat = (n, l) => '<div class="t-stat"><b>' + n + '</b><span>' + l + '</span></div>';
     const tagRows = S.tags.map((tg) => ({ tg, n: S.docs.filter((d) => d.tagIds.includes(tg.id)).length })).filter((r) => r.n);
     const maxN = Math.max(1, ...tagRows.map((r) => r.n));
-    return '<div class="t-page-h"><h2>Knowledge Graph</h2><p>' + docs.length + ' 個節點 · ' + edges.length + ' 條雙向連結</p></div>' + tagBar + svg +
+    return '<div class="t-page-h"><h2>知識圖譜</h2><p>' + docs.length + ' 個節點 · ' + edges.length + ' 條雙向連結</p></div>' + tagBar + svg +
       '<div class="t-stats">' + stat(all.filter((d) => !d.isNote && !d.vault).length, '書目文獻') + stat(all.filter((d) => d.vault).length, 'Obsidian 筆記') + stat(hl, '劃線金句') + stat(nt, '思想鏈筆記') + stat(res, '核心洞見') + stat(U.fmtMin(mins), '累計閱讀') + stat(done, '已讀完') + '</div>' +
       '<div class="t-sec">主題分布</div><div class="t-bars">' + tagRows.map((r) => '<div class="t-bar"><span>' + esc(r.tg.name) + '</span><i style="width:' + (r.n / maxN) * 100 + '%"></i><b>' + r.n + '</b></div>').join('') + '</div>';
   }
@@ -226,11 +249,11 @@
     let ctx = '';
     if (rt) {
       const d = A.doc(rt.docId), n = rt.noteId ? A.note(rt.noteId) : null;
-      if (d) ctx = '<div class="t-ctx"><div class="t-axis">' + (n ? '<span class="av me">我</span>' : avatarFor(d)) + '</div><div class="t-body"><b class="t-name">' + (n ? '我' : esc(d.author)) + '</b><div class="t-text muted">' + esc(n ? U.firstSentence(n.contentMarkdown, 120) : d.title) + '</div></div></div>';
+      if (d) ctx = '<div class="t-ctx"><div class="t-axis">' + (n ? meAv() : avatarFor(d)) + '</div><div class="t-body"><b class="t-name">' + esc(n ? me().name : d.author) + '</b><div class="t-text muted">' + esc(n ? U.firstSentence(n.contentMarkdown, 120) : d.title) + '</div></div></div>';
     }
     const q = dr.quote;
-    const blocks = dr.blocks.map((b, i) => '<div class="t-cblock line"><div class="t-axis"><span class="av me">我</span></div><div class="t-body"><div class="t-head"><b class="t-name">我</b>' + (rt && i === 0 ? '<span class="t-meta">回覆 ' + esc(rt.noteId ? '筆記' : (A.doc(rt.docId) || {}).author || '') + '</span>' : '') + '<span class="flex1"></span>' + (i > 0 ? '<button class="t-more" data-act="t-rm-block" data-i="' + i + '" title="移除">' + ic('x', 16) + '</button>' : '') + '</div>' +
-      '<textarea id="tb-' + i + '" class="t-ta" data-input="tblock" data-i="' + i + '" data-wiki rows="2" placeholder="' + (i === 0 ? (rt ? '接續你的思考…' : '有什麼新的閱讀想法？') : '再說一點…') + '">' + esc(b) + '</textarea>' +
+    const blocks = dr.blocks.map((b, i) => '<div class="t-cblock line"><div class="t-axis">' + meAv() + '</div><div class="t-body"><div class="t-head"><b class="t-name">' + esc(me().name) + '</b>' + (rt && i === 0 ? '<span class="t-meta">回覆 ' + esc(rt.noteId ? '筆記' : (A.doc(rt.docId) || {}).author || '') + '</span>' : '') + '<span class="flex1"></span>' + (i > 0 ? '<button class="t-more" data-act="t-rm-block" data-i="' + i + '" title="移除">' + ic('x', 16) + '</button>' : '') + '</div>' +
+      '<textarea id="tb-' + i + '" class="t-ta" data-input="tblock" data-i="' + i + '" data-wiki rows="2" placeholder="' + (i === 0 ? (rt ? '回覆…' : '有什麼新鮮事？') : '新增更多內容…') + '">' + esc(b) + '</textarea>' +
       (i === 0 && q ? '<div class="t-cq">' + noteQuoteCard(q) + '<button class="q-x" data-act="cp-unquote" title="移除引用">' + ic('x', 14) + '</button></div>' : '') +
       (i === 0 ? '<div class="t-attach"><button class="t-ib sm" data-act="pick-file" title="拖放或匯入 .epub">' + ic('paperclip', 18) + '</button><button class="t-ib sm" data-act="pick-vault" title="匯入 Obsidian 資料夾">' + ic('layers', 18) + '</button><button class="t-ib sm" data-act="menu" data-menu="quotepick" title="引用書庫文獻">' + ic('book', 18) + '</button><button class="t-ib sm" data-act="md-wrap" data-target="tb-0" data-a="[[" data-b="]]" title="雙向連結">' + ic('link', 18) + '</button></div>' : '') +
       '</div></div>').join('');
@@ -238,8 +261,8 @@
     return '<div class="t-modal-back" data-act="t-modal-back"><div class="t-modal" role="dialog" aria-modal="true" aria-label="撰寫串文">' +
       '<div class="t-mh"><button class="t-cancel" data-act="t-modal-cancel">取消</button><b>' + (rt ? '回覆串文' : '新串文') + '</b><span class="t-mh-r">' + ic('more', 18) + '</span></div>' +
       '<div class="t-mb">' + ctx + blocks +
-      '<button class="t-addrow" data-act="t-add-block"><div class="t-axis"><span class="av me faded">我</span></div><span>Add to thread</span></button></div>' +
-      '<div class="t-mf"><span class="muted">支援 Markdown · 輸入 [[ 連結文獻</span><button class="t-post" data-act="t-post" ' + (can ? '' : 'disabled') + '>Post</button></div>' +
+      '<button class="t-addrow" data-act="t-add-block"><div class="t-axis">' + meAv('faded') + '</div><span>新增到串文</span></button></div>' +
+      '<div class="t-mf"><span class="muted">支援 Markdown 與 [[ 連結</span><button class="t-post" data-act="t-post" ' + (can ? '' : 'disabled') + '>發佈</button></div>' +
       '</div></div>';
   }
 })();

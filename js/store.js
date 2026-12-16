@@ -3,7 +3,7 @@
   const U = R.u;
   const S = (R.S = {
     docs: [], highlights: [], notes: [], tags: [], glossary: [],
-    prefs: { uiMode: 'gmail', fontSizeTier: 'md', paperSurface: 'pure-white', readingFlow: 'scrolled', sidebarCollapsed: false },
+    prefs: { uiMode: 'gmail', fontSizeTier: 'md', paperSurface: 'pure-white', readingFlow: 'scrolled', sidebarCollapsed: false, profile: { name: '我', handle: 'reader', bio: '在書頁之間寫字的人。' } },
     drafts: { compose: { title: '', tagIds: [], blocks: [''], quote: null, replyTo: null, docId: null }, reply: {}, pendingQuote: {} },
     open: { docId: null, spine: 0 },
     ui: {
@@ -173,7 +173,7 @@
     else if (S.ui.t.modal && m === 'gmail') { S.ui.g.compose = { tab: 'note', min: false, max: false }; S.ui.t.modal = false; }
     R.ui && R.ui.closeMenus();
     R.emit();
-    U.toast(m === 'gmail' ? '已切換至 Inbox-Zero Reader' : '已切換至 ThreadRead');
+    U.toast(m === 'gmail' ? '已切換至 Jmail' : '已切換至 ThreadRead');
   };
 
   /* ---------- 文獻狀態 ---------- */
@@ -186,17 +186,44 @@
     R.emit();
   };
   A.toggleStar = (id) => { const d = A.doc(id); A.updateDoc(id, { isStarred: !d.isStarred }, true); };
-  A.archive = (id) => {
-    const d = A.doc(id);
-    const to = d.status === 'archived' ? 'inbox' : 'archived';
-    A.updateDoc(id, { status: to, isUnread: false, snoozeUntil: null }, true);
-    U.toast(to === 'archived' ? '已封存（標為已讀完）' : '已移回待讀清單');
+  /* 狀態快照：封存、延後、批次動作都可「復原」 */
+  const snap = (ids) => ids.map(A.doc).filter(Boolean).map((d) => ({ id: d.id, status: d.status, isUnread: d.isUnread, snoozeUntil: d.snoozeUntil }));
+  const restore = (sn) => { sn.forEach((x) => { const d = A.doc(x.id); if (d) { Object.assign(d, x); save('docs', d); } }); R.emit(); U.toast('已復原'); };
+  A.archive = (id) => A.archiveMany([id], A.doc(id) && A.doc(id).status === 'archived' ? 'inbox' : 'archived');
+  A.archiveMany = (ids, to) => {
+    ids = ids.filter((id) => A.doc(id));
+    if (!ids.length) return;
+    to = to || 'archived';
+    const sn = snap(ids);
+    ids.forEach((id) => A.updateDoc(id, { status: to, isUnread: false, snoozeUntil: null }, true));
+    const n = ids.length > 1 ? ids.length + ' 封郵件' : '對話';
+    U.toast(to === 'archived' ? '已封存' + n : '已將' + n + '移至收件匣', { undo: () => restore(sn) });
   };
   A.setUnread = (id, v) => A.updateDoc(id, { isUnread: v }, true);
-  A.snooze = (id, iso) => {
-    A.updateDoc(id, { status: 'snoozed', snoozeUntil: iso }, true);
-    U.toast('已排入間隔複習：' + U.fmtDate(iso));
+  A.snooze = (id, iso) => A.snoozeMany([id], iso);
+  A.snoozeMany = (ids, iso) => {
+    const sn = snap(ids);
+    ids.forEach((id) => A.updateDoc(id, { status: 'snoozed', snoozeUntil: iso }, true));
+    U.toast('已延後至 ' + U.fmtDate(iso) + ' 08:00', { undo: () => restore(sn) });
   };
+  /* 刪除可復原：先保留書籍、劃線、筆記與原檔的副本，6 秒內按「復原」即可寫回 */
+  A.deleteDocs = async (ids) => {
+    const docs = ids.map(A.doc).filter(Boolean);
+    if (!docs.length) return;
+    const keep = { docs: docs.slice(), hls: S.highlights.filter((h) => ids.includes(h.bookId)), notes: S.notes.filter((n) => ids.includes(n.bookId)), files: [] };
+    for (const d of docs) { try { const f = await R.db.get('files', d.id); if (f) keep.files.push(f); } catch (e) {} }
+    for (const d of docs) await A.deleteDoc(d.id);
+    U.toast(docs.length > 1 ? '已將 ' + docs.length + ' 封郵件移至垃圾桶' : '已將對話移至垃圾桶', { undo: async () => {
+      keep.docs.forEach((d) => { if (!A.doc(d.id)) { S.docs.push(d); save('docs', d); } });
+      keep.hls.forEach((h) => { S.highlights.push(h); save('highlights', h); });
+      keep.notes.forEach((n) => { S.notes.push(n); save('notes', n); });
+      keep.files.forEach((f) => R.db.put('files', f));
+      A.linksChanged(); A.sortDocs(); R.emit(); U.toast('已復原');
+    } });
+  };
+  /* 轉發數：引用某本書、某則筆記或某段劃線的串文數 */
+  A.reposts = (kind, id) => S.docs.filter((d) => d.isNote && d.quote && d.status !== 'draft' && (kind === 'root' ? d.quote.docId === id && d.id !== id : d.quote.noteId === id || (A.note(id) && A.note(id).highlightId && d.quote.hlId === A.note(id).highlightId))).length;
+  A.profile = () => Object.assign({ name: '我', handle: 'reader', bio: '' }, S.prefs.profile || {});
   A.deleteDoc = async (id) => {
     const d = A.doc(id); if (!d) return;
     S.docs = S.docs.filter((x) => x.id !== id);

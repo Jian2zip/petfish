@@ -254,13 +254,22 @@
   };
 
   /* Toast（Threads 為黑色極簡；Gmail 為深灰 snackbar） */
-  U.toast = (msg) => {
+  /* opts.undo：提供「復原」按鈕（封存、延後、刪除等動作），顯示時間延長為 6 秒 */
+  U.toast = (msg, opts) => {
     let t = document.getElementById('toast');
-    if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
-    t.textContent = msg;
-    t.className = 'show';
+    if (!t) {
+      t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t);
+      t.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-undo]') || !t._undo) return;
+        const fn = t._undo; t._undo = null; t.className = ''; fn();
+      });
+    }
+    const undo = opts && opts.undo;
+    t._undo = undo || null;
+    t.innerHTML = '<span>' + U.esc(msg) + '</span>' + (undo ? '<button type="button" data-undo>復原</button>' : '');
+    t.className = 'show' + (undo ? ' has-act' : '');
     clearTimeout(t._h);
-    t._h = setTimeout(() => (t.className = ''), 2200);
+    t._h = setTimeout(() => { t.className = ''; t._undo = null; }, undo ? 6000 : 2200);
   };
 
   /* 內建確認對話框（沙盒不允許 confirm()） */
@@ -303,5 +312,8 @@
       return 'fnv' + (h >>> 0).toString(16) + '_' + u.length;
     }
   };
+  /* 寄件者頭像色：依名稱雜湊取固定色，同一作者永遠同色 */
+  const AV = ['#1A73E8', '#D93025', '#188038', '#E37400', '#9334E6', '#12858A', '#B3261E', '#5F6368', '#C2185B', '#3F51B5'];
+  U.avColor = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return AV[h % AV.length]; };
   U.monogram = (s) => { const t = String(s || '?').trim(); return /^[A-Za-z]/.test(t) ? t[0].toUpperCase() : t[0] || '?'; };
 })();

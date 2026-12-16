@@ -18,6 +18,8 @@
       const tc = document.querySelector('meta[name="theme-color"]');
       if (tc) tc.content = mode() === 'gmail' ? '#F6F8FC' : '#FFFFFF';
       root.innerHTML = mode() === 'gmail' ? R.gmail.render() : R.threads.render();
+      const unread = A.counts().inbox, od = S.open.docId && A.doc(S.open.docId);
+      document.title = mode() === 'gmail' ? (od ? od.title + ' - ' : '收件匣' + (unread ? ' (' + unread + ')' : '') + ' - ') + 'Jmail' : (od ? od.title + ' • ' : '') + 'ThreadRead';
       root.querySelectorAll('[data-keep-scroll]').forEach((e) => { if (keep[e.dataset.keepScroll] != null) e.scrollTop = keep[e.dataset.keepScroll]; });
       const host = document.getElementById('reader-host');
       const d = S.open.docId && A.doc(S.open.docId);
@@ -85,6 +87,13 @@
       html = item('drawer', 'EPUB 目錄（TOC）', 'data-k="toc"', 'toc') + item('drawer', '雙向連結', 'data-k="links"', 'link') + item('drawer', '番茄鐘', 'data-k="pomo"', 'timer') + item('drawer', '術語詞典', 'data-k="dict"', 'dict') +
         '<div class="mh">閱讀字級</div>' + R.v.tierSeg('wide') + '<div class="mh">護眼底色</div>' + R.v.paperSeg() +
         '<div class="mfoot">' + item('mode', '切換至 ThreadRead', 'data-mode="threads"', 'swap') + '</div>';
+    } else if (m.kind === 'mailinfo') {
+      const d = A.doc(m.id), src = R.reader.src, sp = R.reader.spine;
+      const row = (k, v) => '<tr><th>' + k + '</th><td>' + v + '</td></tr>';
+      html = '<table class="mi-tbl">' + row('寄件者：', '<b>' + esc(d.author) + '</b>' + (d.source ? ' &lt;' + esc(d.source) + '&gt;' : '')) + row('收件者：', esc(A.profile().name)) +
+        row('日期：', esc(new Date(d.createdAt || d.updatedAt || Date.now()).toLocaleString('zh-TW', { dateStyle: 'long', timeStyle: 'short' }))) +
+        row('主旨：', esc(src ? (sp > 0 ? '回覆：' : '') + src.titleOf(sp) : d.title)) + row('郵件串：', esc(d.title)) +
+        row('進度：', (src ? '第 ' + (sp + 1) + ' / ' + src.spineCount + ' 封 · ' : '') + Math.round(R.reader.progress()) + '%') + row('格式：', d.format.toUpperCase() + (d.pageCount ? ' · ' + d.pageCount + ' 頁' : '')) + '</table>';
     } else if (m.kind === 'quotepick') {
       html = '<div class="mh">引用書庫文獻</div>' + S.docs.filter((d) => d.status !== 'draft').map((d) => '<button class="mi" data-act="qp" data-id="' + d.id + '"><span>' + esc(d.title) + '<small>' + esc(d.author) + '</small></span></button>').join('');
     }
@@ -133,7 +142,7 @@
     S.drafts.compose = blankDraft();
     S.ui.g.compose = null; S.ui.t.modal = false;
     A.saveDrafts(); R.emit();
-    U.toast(mode() === 'threads' ? 'Posted' : '已傳送');
+    U.toast(mode() === 'threads' ? '已發佈' : '已傳送');
   };
 
   ui.quoteToThread = (h) => {
@@ -163,16 +172,95 @@
     wrap.querySelector('textarea').focus();
   }
 
+  /* ---------- 個人檔案 ---------- */
+  function profileDialog() {
+    const p = A.profile();
+    const wrap = document.createElement('div');
+    wrap.className = 'dlg-back';
+    wrap.innerHTML = '<div class="dlg pf-dlg" role="dialog" aria-modal="true" aria-label="編輯個人檔案"><h3>編輯個人檔案</h3>' +
+      '<label>名稱<input id="pf-name" maxlength="40" autocomplete="off"></label><label>帳號<span class="pf-at">@<input id="pf-handle" maxlength="30" autocomplete="off"></span></label><label>簡介<textarea id="pf-bio" maxlength="160"></textarea></label>' +
+      '<div class="dlg-btns"><button class="btn-text" data-r="0">取消</button><button class="btn-fill" data-r="1">完成</button></div></div>';
+    wrap.querySelector('#pf-name').value = p.name; wrap.querySelector('#pf-handle').value = p.handle; wrap.querySelector('#pf-bio').value = p.bio;
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-r]');
+      if (b && b.dataset.r === '1') {
+        const name = wrap.querySelector('#pf-name').value.trim() || '我';
+        const handle = wrap.querySelector('#pf-handle').value.trim().replace(/^@/, '').replace(/[^\w.]/g, '') || 'reader';
+        A.setPref('profile', { name, handle, bio: wrap.querySelector('#pf-bio').value.trim() });
+        U.toast('個人檔案已更新');
+      }
+      if (b || e.target === wrap) wrap.remove();
+    });
+    wrap.querySelector('#pf-name').focus();
+  }
+
+  /* ---------- 動態牆：點兩下按讚（愛心彈出） ---------- */
+  document.addEventListener('dblclick', (e) => {
+    if (mode() !== 'threads') return;
+    const body = e.target.closest('.t-body[data-like]');
+    if (!body || e.target.closest('button,a,textarea,input,.t-qcard')) return;
+    const [kind, id] = body.dataset.like.split(':');
+    const on = kind === 'root' ? (A.doc(id) || {}).isStarred : (A.note(id) || {}).isResonated;
+    if (!on) (kind === 'root' ? A.toggleStar : A.toggleResonate)(id);
+    const r = body.getBoundingClientRect();
+    const h = document.createElement('div');
+    h.className = 'like-burst';
+    h.innerHTML = '<svg width="72" height="72" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z" fill="#FF3040"/></svg>';
+    h.style.left = (e.clientX || r.left + r.width / 2) - 36 + 'px';
+    h.style.top = (e.clientY || r.top + r.height / 2) - 36 + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 800);
+    const sel = getSelection(); if (sel) sel.removeAllRanges();
+  });
+
+  /* ---------- 收件匣（手機）：左右滑動封存 ---------- */
+  let sw = null, swallowClick = false;
+  document.addEventListener('touchstart', (e) => {
+    if (mode() !== 'gmail' || innerWidth > 599 || e.touches.length !== 1) return;
+    const row = e.target.closest('.g-row:not(.q)');
+    if (!row || e.target.closest('.star')) return;
+    sw = { row, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false };
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!sw) return;
+    const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+      if (Math.abs(dx) < 12) return;
+      sw.on = true;
+      sw.bg = document.createElement('div');
+      sw.bg.className = 'g-swipe-bg';
+      sw.bg.innerHTML = ic('archive', 22) + ic('archive', 22);
+      sw.bg.style.top = sw.row.offsetTop + 'px'; sw.bg.style.height = sw.row.offsetHeight + 'px';
+      sw.row.parentNode.insertBefore(sw.bg, sw.row);
+      sw.row.classList.add('swiping');
+    }
+    sw.dx = dx;
+    sw.row.style.transform = 'translateX(' + dx + 'px)';
+    sw.bg.classList.toggle('arm', Math.abs(dx) > sw.row.offsetWidth * 0.33);
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (!sw) return;
+    const s = sw; sw = null;
+    if (!s.on) return;
+    swallowClick = true; setTimeout(() => (swallowClick = false), 350);
+    const w = s.row.offsetWidth;
+    s.row.classList.remove('swiping');
+    if (Math.abs(s.dx) > w * 0.33) {
+      s.row.style.transition = 'transform .18s ease-out';
+      s.row.style.transform = 'translateX(' + (s.dx > 0 ? w : -w) + 'px)';
+      setTimeout(() => { s.bg.remove(); A.archiveMany([s.row.dataset.id], 'archived'); }, 180);
+    } else {
+      s.row.style.transition = 'transform .18s ease-out'; s.row.style.transform = '';
+      setTimeout(() => { s.bg.remove(); s.row.style.transition = ''; }, 180);
+    }
+  });
+  document.addEventListener('click', (e) => { if (swallowClick) { e.stopPropagation(); e.preventDefault(); swallowClick = false; } }, true);
+
   /* ---------- 工具 ---------- */
   const pageDocs = () => { const all = R.gmail.tabDocs(R.gmail.navDocs()); return all.slice(S.ui.g.page * 25, (S.ui.g.page + 1) * 25); };
-  async function confirmDelete(ids) {
-    const docs = ids.map(A.doc).filter(Boolean);
-    if (!docs.length) return;
-    const ok = await U.confirm(docs.length === 1 ? '刪除「' + docs[0].title + '」？它的劃線與筆記會一併刪除，無法復原。' : '刪除 ' + docs.length + ' 份文獻？它們的劃線與筆記會一併刪除，無法復原。', '刪除');
-    if (!ok) return;
-    for (const d of docs) await A.deleteDoc(d.id);
-    U.toast('已刪除 ' + docs.length + ' 份文獻');
-  }
+  const confirmDelete = (ids) => A.deleteDocs(ids);
   function mdWrap(id, a, b) {
     const ta = document.getElementById(id); if (!ta) return;
     const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value;
@@ -236,6 +324,13 @@
     'em-go': (b) => R.reader.go(+b.dataset.spine),
     'em-older': () => { S.ui.g.showOlder = true; R.emit(); },
     'em-later': () => { S.ui.g.showLater = true; R.emit(); },
+    'forward': () => {
+      const d = A.doc(S.open.docId), src = R.reader.src; if (!d || !src) return;
+      const body = document.querySelector('.rd-content'), sp = R.reader.spine;
+      U.copy('---------- 轉寄的郵件 ----------\n寄件者：' + d.author + (d.source ? ' <' + d.source + '>' : '') + '\n主旨：' + (sp > 0 ? '回覆：' : '') + src.titleOf(sp) + '\n郵件串：' + d.title + '\n收件者：' + A.profile().name + '\n\n' + (body ? body.innerText.trim() : ''), '已複製郵件內容，可貼上轉寄');
+    },
+    'pf-tab': (b) => { S.ui.t.pfTab = b.dataset.tab; R.emit(); },
+    'pf-edit': () => profileDialog(),
     'att-open': (b) => { const a = R.reader.attachments[+b.dataset.n]; if (a) R.reader.lightbox(a.src); },
     'clear-search': () => { S.ui.search = ''; R.emit(); },
     'pick-file': () => ui.pickFile(),
@@ -269,9 +364,9 @@
     batch: (b) => {
       const ids = S.ui.g.selected.slice(), op = b.dataset.op;
       if (op === 'delete') return confirmDelete(ids).then(() => { S.ui.g.selected = []; R.emit(); });
-      ids.forEach((id) => (op === 'archive' ? A.updateDoc(id, { status: 'archived', isUnread: false }, true) : A.updateDoc(id, { isUnread: false }, true)));
+      if (op === 'archive') A.archiveMany(ids);
+      else { ids.forEach((id) => A.updateDoc(id, { isUnread: false }, true)); U.toast('已將 ' + ids.length + ' 封郵件標示為已讀'); }
       S.ui.g.selected = [];
-      U.toast(op === 'archive' ? '已封存 ' + ids.length + ' 份文獻' : '已標為已讀');
       R.emit();
     },
     page: (b) => { S.ui.g.page = Math.max(0, S.ui.g.page + +b.dataset.dir); R.emit(); },
@@ -346,7 +441,7 @@
       if (mode() === 'threads' && d.isNote && d.status !== 'draft') { S.ui.t.view = 'feed'; S.ui.t.filterDoc = d.id; S.ui.t.readerOpen = false; R.emit(); return; }
       A.openDoc(d.id);
     },
-    snz: (b) => { const ids = S.ui.menu.ids; ids.forEach((id) => A.snooze(id, b.dataset.t)); S.ui.menu = null; S.ui.g.selected = []; if (ids.includes(S.open.docId) && mode() === 'gmail') A.closeDoc(); R.emit(); },
+    snz: (b) => { const ids = S.ui.menu.ids; A.snoozeMany(ids, b.dataset.t); S.ui.menu = null; S.ui.g.selected = []; if (ids.includes(S.open.docId) && mode() === 'gmail') A.closeDoc(); R.emit(); },
     'snz-custom': () => { const v = document.getElementById('snz-date').value; if (!v) { U.toast('請選擇日期'); return; } const [y, m, d] = v.split('-').map(Number); const iso = new Date(y, m - 1, d, 8).toISOString(); H.snz({ dataset: { t: iso } }); },
     tp: (b) => {
       const docs = S.ui.menu.ids.map(A.doc).filter(Boolean), id = b.dataset.id;
@@ -355,7 +450,7 @@
     },
     'tp-new': () => { const v = document.getElementById('tp-new').value; const t = A.addTag(v); if (t) S.ui.menu.ids.forEach((id) => { if (!A.doc(id).tagIds.includes(t.id)) A.toggleDocTag(id, t.id); }); },
     'set-export': () => { S.ui.menu = null; R.emit(); U.copy(S.docs.filter((d) => d.status !== 'draft').map((d) => A.exportDocMd(d.id)).join('\n\n\n'), '已複製全部 Markdown'); },
-    'set-shortcuts': () => { S.ui.menu = null; R.emit(); U.showText('鍵盤快捷鍵', 'Ctrl/Cmd + Shift + U　切換 Inbox-Zero Reader / ThreadRead\nCtrl/Cmd + 1 / 2 / 3　字級 小 / 中 / 大（瀏覽器若攔截，改用 Alt + 1 / 2 / 3）\n/ 或 Ctrl/Cmd + K　　聚焦搜尋\nc　　　　　　　　　　新增筆記 / 匯入\ne　　　　　　　　　　封存當前文獻\ns　　　　　　　　　　切換核心星標\nEsc　　　　　　　　　返回列表 / 關閉抽屜\n← / →　　　　　　　　閱讀中上一頁 / 下一頁（到頭換章）\nCtrl/Cmd + Enter　　 傳送筆記'); },
+    'set-shortcuts': () => { S.ui.menu = null; R.emit(); U.showText('鍵盤快捷鍵', 'Ctrl/Cmd + Shift + U　切換 Jmail / ThreadRead\nCtrl/Cmd + 1 / 2 / 3　字級 小 / 中 / 大（瀏覽器若攔截，改用 Alt + 1 / 2 / 3）\n/ 或 Ctrl/Cmd + K　　聚焦搜尋\nc　　　　　　　　　　新增筆記 / 匯入\ne　　　　　　　　　　封存當前文獻\ns　　　　　　　　　　切換核心星標\nEsc　　　　　　　　　返回列表 / 關閉抽屜\n← / →　　　　　　　　閱讀中上一頁 / 下一頁（到頭換章）\nCtrl/Cmd + Enter　　 傳送筆記'); },
     'set-reset': async () => { S.ui.menu = null; R.emit(); if (await U.confirm('清除所有書籍、劃線與筆記，並重新載入範例資料？此動作無法復原。', '重設')) A.resetAll(); },
     /* Threads */
     't-view': (b) => { S.ui.t.view = b.dataset.v; R.emit(); if (b.dataset.v === 'search') setTimeout(() => { const n = document.getElementById('t-sq'); n && n.focus(); }, 20); },
@@ -376,7 +471,7 @@
       else { const n = A.note(id); quote = n.highlightId ? { docId: n.bookId, hlId: n.highlightId } : { docId: n.bookId, noteId: n.id }; }
       ui.openCompose('note', { quote });
     },
-    't-export': (b) => { const id = b.dataset.id; const md = b.dataset.kind === 'root' ? A.exportThreadMd(null, id) : A.exportThreadMd(id, A.note(id).bookId); U.copy(md, 'Copied Markdown'); },
+    't-export': (b) => { const id = b.dataset.id; const md = b.dataset.kind === 'root' ? A.exportThreadMd(null, id) : A.exportThreadMd(id, A.note(id).bookId); U.copy(md, '已複製 Markdown'); },
     't-expand': (b) => { const e = S.ui.t.expanded, id = b.dataset.id; S.ui.t.expanded = e.includes(id) ? e.filter((x) => x !== id) : e.concat(id); R.emit(); },
     't-graph-tag': (b) => { S.ui.t.graphTag = b.dataset.id; R.emit(); },
     't-toc': () => { S.ui.t.tocOpen = !S.ui.t.tocOpen; R.emit(); },
@@ -505,7 +600,7 @@
     if (e.key === '/') { e.preventDefault(); focusSearch(); return; }
     if (e.key === 'c') { e.preventDefault(); ui.openCompose(mode() === 'gmail' ? 'note' : 'note'); return; }
     const reading = S.open.docId && (mode() === 'gmail' ? S.ui.g.view === 'reader' : S.ui.t.readerOpen);
-    if (e.key === 'e') { const ids = reading ? [S.open.docId] : S.ui.g.selected; ids.forEach((id) => A.archive(id)); if (reading && mode() === 'gmail') A.closeDoc(); S.ui.g.selected = []; return; }
+    if (e.key === 'e') { const ids = reading ? [S.open.docId] : S.ui.g.selected; if (ids.length) A.archiveMany(ids); if (reading && mode() === 'gmail') A.closeDoc(); S.ui.g.selected = []; return; }
     if (e.key === 's' && reading) { A.toggleStar(S.open.docId); return; }
     if (reading && (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && S.prefs.readingFlow === 'paginated'))) { e.preventDefault(); R.reader.page(1); return; }
     if (reading && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); R.reader.page(-1); return; }

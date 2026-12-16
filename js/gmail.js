@@ -1,4 +1,4 @@
-/* 模式 A：Inbox-Zero Reader（Gmail / Material Design 3）四欄式殼層 */
+/* 模式 A：Jmail 收件匣（電子郵件 / Material Design 3）四欄式殼層 */
 (function () {
   const U = R.u, S = R.S, A = R.A, ic = R.ic, esc = U.esc;
   const G = (R.gmail = {});
@@ -66,10 +66,10 @@
   function top() {
     return '<header class="g-top">' +
       '<div class="g-brand"><button class="icon-btn" data-act="g-collapse" title="收合主導航">' + ic('menu', 22) + '</button>' +
-      '<div class="g-logo"><span class="g-logo-mark">' + ic('inbox', 18) + '</span><span>Inbox-Zero <b>Reader</b></span></div></div>' +
-      '<div class="g-search">' + ic('search', 20) + '<input id="g-search" type="search" data-input="search" placeholder="搜尋書名、作者、EPUB 內文與劃線金句" value="' + esc(S.ui.search) + '" autocomplete="off">' +
+      '<div class="g-logo" title="Jmail">' + R.logo.mail(36) + '<span>Jmail</span></div></div>' +
+      '<div class="g-search">' + ic('search', 20) + '<input id="g-search" type="search" data-input="search" placeholder="搜尋郵件" aria-label="搜尋書名、作者、內文與劃線" value="' + esc(S.ui.search) + '" autocomplete="off">' +
       (S.ui.search ? '<button class="icon-btn sm" data-act="clear-search" title="清除">' + ic('x', 18) + '</button>' : '') +
-      '<button class="icon-btn sm" data-act="menu" data-menu="filter" title="進階篩選">' + ic('sliders', 20) + '</button></div>' +
+      '<button class="icon-btn sm" data-act="menu" data-menu="filter" title="顯示搜尋選項">' + ic('sliders', 20) + '</button></div>' +
       '<div class="g-actions">' +
       '<button class="g-mode-pill" data-act="mode" data-mode="threads" title="切換至 ThreadRead（Ctrl+Shift+U）">' + ic('swap', 18) + '<span>ThreadRead</span></button>' +
       '<button class="icon-btn" data-act="pick-file" title="匯入 EPUB">' + ic('upload', 20) + '</button>' +
@@ -82,10 +82,10 @@
     const c = A.counts(), ui = g();
     const item = (k, icon, label, n) => '<button class="g-nav-item' + (ui.nav === k && !S.ui.search && !ui.tagFilter.length ? ' on' : '') + '" data-act="nav" data-nav="' + k + '" title="' + label + '">' + ic(icon, 20) + '<span class="lbl">' + label + '</span>' + (n ? '<span class="cnt">' + n + '</span>' : '') + '</button>';
     return '<nav class="g-nav">' +
-      '<button class="g-cta" data-act="compose" data-tab="note" title="匯入 / 新增筆記（c）">' + ic('pencil', 22) + '<span class="lbl">匯入 / 新增筆記</span></button>' +
+      '<button class="g-cta" data-act="compose" data-tab="note" title="撰寫筆記或匯入（c）">' + ic('pencil', 22) + '<span class="lbl">撰寫</span></button>' +
       '<div class="g-nav-list">' +
-      item('inbox', 'inbox', '待讀清單', c.inbox) + item('starred', 'star', '核心文獻', c.starred) + item('snoozed', 'clock', '間隔複習', c.snoozed) +
-      item('archived', 'archive', '已讀歸檔', c.archived) + item('drafts', 'draft', '草稿筆記', c.drafts) +
+      item('inbox', 'inbox', '收件匣', c.inbox) + item('starred', 'star', '已加星號', 0) + item('snoozed', 'clock', '已延後', c.snoozed) +
+      item('archived', 'archive', '封存', 0) + item('drafts', 'draft', '草稿', c.drafts) +
       '</div><div class="g-tags-h"><span class="lbl">標籤</span><button class="icon-btn sm" data-act="add-tag" title="新增標籤">' + ic('plus', 18) + '</button></div>' +
       '<div class="g-tags">' + S.tags.map((t) => '<button class="g-nav-item tag' + (ui.tagFilter.includes(t.id) ? ' on' : '') + '" data-act="tag-filter" data-id="' + t.id + '" title="' + esc(t.name) + '（按住 Ctrl/Cmd 可多選交集）"><i class="dot tc-' + t.color + '"></i><span class="lbl">' + esc(t.name) + '</span><span class="cnt">' + S.docs.filter((d) => d.tagIds.includes(t.id) && d.status !== 'draft').length + '</span></button>').join('') + '</div>' +
       (ui.addingTag ? '<div class="g-tag-add"><input id="g-newtag" data-input="newtag" placeholder="標籤名稱，Enter 新增" autocomplete="off"></div>' : '') +
@@ -93,7 +93,7 @@
       '<button class="g-nav-item" data-act="pick-vault">' + ic('layers', 20) + '<span class="lbl">匯入 Obsidian 資料夾</span></button>' +
       '<button class="g-nav-item" data-act="menu" data-menu="prefs">' + ic('type', 20) + '<span class="lbl">閱讀偏好</span></button>' +
       '<button class="g-nav-item" data-act="menu" data-menu="settings">' + ic('settings', 20) + '<span class="lbl">設定</span></button></div>' +
-      '<div class="g-nav-foot lbl">' + (R.db.persistent ? '資料保存在此瀏覽器（IndexedDB）' : '目前無法使用瀏覽器儲存，關閉後資料不會保留') + '</div>' +
+      '<div class="g-nav-foot lbl">' + (R.db.persistent ? '所有郵件只儲存在這台裝置的瀏覽器中' : '目前無法使用瀏覽器儲存，關閉後資料不會保留') + '</div>' +
       '</nav>';
   }
 
@@ -109,13 +109,13 @@
       const hls = S.highlights.filter((h) => ids.has(h.bookId) && (!q || h.quotedText.toLowerCase().includes(q) || A.doc(h.bookId).title.toLowerCase().includes(q))).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       total = hls.length;
       const page = hls.slice(ui.page * PER_PAGE, (ui.page + 1) * PER_PAGE);
-      body = page.length ? page.map(quoteRow).join('') : empty('還沒有劃線金句', '在沉浸閱讀中反白任何文字，即可用螢光筆劃線並彙整到這裡。');
+      body = page.length ? page.map(quoteRow).join('') : empty('沒有摘錄', '閱讀時反白任何文字並劃線，就會彙整到這裡。');
     } else {
       const list = G.tabDocs(all);
       total = list.length;
       if (ui.page * PER_PAGE >= total && ui.page > 0) ui.page = 0;
       const page = list.slice(ui.page * PER_PAGE, (ui.page + 1) * PER_PAGE);
-      body = page.length ? page.map(row).join('') : empty(ui.nav === 'inbox' && !S.ui.search ? '待讀清單已歸零' : '這裡沒有文獻', ui.nav === 'inbox' && !S.ui.search ? '所有文獻都已處理完畢。拖放 .epub 檔到視窗即可加入新書。' : '試試其他分頁、標籤或清除篩選條件。');
+      body = page.length ? page.map(row).join('') : empty(ui.nav === 'inbox' && !S.ui.search ? '收件匣已清空' : S.ui.search ? '找不到符合搜尋條件的郵件' : '這裡沒有郵件', ui.nav === 'inbox' && !S.ui.search ? '所有郵件都處理完了。把 .epub 拖進視窗即可收到新書。' : '試試其他分頁、標籤，或清除篩選條件。');
     }
     const sel = ui.selected.filter((id) => A.doc(id));
     const pageIds = quotes ? [] : G.tabDocs(all).slice(ui.page * PER_PAGE, (ui.page + 1) * PER_PAGE).map((d) => d.id);
@@ -146,7 +146,7 @@
     const ui = g();
     const n = (k) => k === 'quotes' ? S.highlights.filter((h) => all.some((d) => d.id === h.bookId)).length : all.filter((d) => d.depthCategory === k).length;
     const t = (k, icon, label, sub) => '<button class="g-tab' + (ui.tab === k ? ' on' : '') + '" data-act="tab" data-tab="' + k + '">' + ic(icon, 20) + '<span><b>' + label + '</b><small>' + sub + '</small></span><span class="g-tab-n">' + n(k) + '</span></button>';
-    return '<div class="g-tabs" role="tablist">' + t('deep', 'book', '深度精讀', '論文 / EPUB 專書') + t('short', 'file', '短文快覽', '專欄 / 電子報') + t('quotes', 'quote', '金句摘錄', '高亮彙整') + '</div>';
+    return '<div class="g-tabs" role="tablist">' + t('deep', 'book', '書籍', '長篇 · EPUB 專書') + t('short', 'file', '短文', '專欄 · 電子報 · 筆記') + t('quotes', 'quote', '摘錄', '劃線金句') + '</div>';
   }
   function row(d) {
     const sel = g().selected.includes(d.id);
@@ -155,12 +155,12 @@
     const summary = d.status === 'draft' ? '草稿 · ' + U.fmtRel(d.updatedAt) + ' · ' + esc(d.excerptSummary) : started ? '第 ' + chap + ' 章 · ' + Math.round(d.progressPercent) + '%　' + esc(d.excerptSummary || '') : esc(d.excerptSummary || '');
     const snoozeNote = d.status === 'snoozed' && d.snoozeUntil ? '<span class="g-snz">' + ic('clock', 14) + U.fmtDate(d.snoozeUntil) + '</span>' : '';
     return '<div class="g-row' + (d.isUnread ? ' unread' : '') + (sel ? ' sel' : '') + '" data-act="open" data-id="' + d.id + '" tabindex="0">' +
-      '<div class="g-c-ctrl"><button class="g-avatar' + (sel ? ' on' : '') + '" data-act="sel" data-id="' + d.id + '" title="選取">' + (sel ? ic('check', 18) : d.coverUrl ? '<img src="' + esc(d.coverUrl) + '" alt="">' : esc(U.monogram(d.author))) + '</button>' +
+      '<div class="g-c-ctrl"><button class="g-avatar' + (sel ? ' on' : '') + '" data-act="sel" data-id="' + d.id + '" title="選取"' + (sel || d.coverUrl ? '' : ' style="background:' + U.avColor(d.author) + '"') + '>' + (sel ? ic('check', 18) : d.coverUrl ? '<img src="' + esc(d.coverUrl) + '" alt="">' : esc(U.monogram(d.author))) + '</button>' +
       '<button class="cb' + (sel ? ' on' : '') + '" data-act="sel" data-id="' + d.id + '" title="選取">' + (sel ? ic('check', 14) : '') + '</button>' +
       '<button class="star' + (d.isStarred ? ' on' : '') + '" data-act="star" data-id="' + d.id + '" title="' + (d.isStarred ? '取消核心文獻' : '設為必讀核心文獻') + '">' + ic('star', 18) + '</button></div>' +
-      '<div class="g-c-author">' + esc(d.author) + '</div>' +
+      '<div class="g-c-author">' + G.senders(d) + '</div>' +
       '<div class="g-c-main"><span class="g-main-txt">' + V.tagChips(d.tagIds) + '<span class="g-title">' + esc(d.title) + '</span><span class="g-dash"> — </span><span class="g-sum">' + summary + '</span></span>' + snoozeNote + V.fileChip(d) + '</div>' +
-      '<div class="g-c-meta"><span class="g-time">' + (d.status === 'draft' ? U.fmtDate(d.updatedAt) : U.fmtMin(d.estimatedMinutes)) + '</span>' +
+      '<div class="g-c-meta"><span class="g-time" title="' + esc(new Date(d.updatedAt || d.createdAt || Date.now()).toLocaleString('zh-TW')) + (d.estimatedMinutes ? ' · 約 ' + U.fmtMin(d.estimatedMinutes) : '') + '">' + U.fmtDate(d.updatedAt || d.createdAt) + '</span>' +
       '<div class="g-hover">' +
       '<button class="icon-btn sm" data-act="archive" data-id="' + d.id + '" title="' + (d.status === 'archived' ? '移回待讀' : '封存（標為已讀完）') + '">' + ic('archive', 18) + '</button>' +
       '<button class="icon-btn sm" data-act="delete" data-id="' + d.id + '" title="刪除">' + ic('trash', 18) + '</button>' +
@@ -168,6 +168,12 @@
       '<button class="icon-btn sm" data-act="menu" data-menu="snooze" data-ids="' + d.id + '" title="延後複習">' + ic('snooze', 18) + '</button>' +
       '</div></div></div>';
   }
+  /* 「林語晴, 我 8」：作者與我的回覆數，跟郵件串一樣 */
+  G.senders = (d) => {
+    if (d.status === 'draft') return '<span class="g-draft">草稿</span>';
+    const n = A.docNotes(d.id).length;
+    return esc(d.isNote ? A.profile().name : d.author) + (n && !d.isNote ? '<span class="g-me">, ' + esc(A.profile().name) + '</span>' : '') + (n ? ' <span class="g-cnt">' + (n + 1) + '</span>' : '');
+  };
   function quoteRow(h) {
     const d = A.doc(h.bookId);
     return '<div class="g-row q" data-act="open-hl" data-id="' + h.id + '" tabindex="0">' +
@@ -217,7 +223,7 @@
 
   /* ---------- 郵件串：每章＝一封信，下一章＝回信，圖片＝附件 ---------- */
   const chapMin = (d, i) => { const f = R.reader.info(i); return f ? Math.max(1, Math.round(f.min)) : null; };
-  const sender = (d) => '<span class="av em-av' + (d.coverUrl ? ' img' : '') + '">' + (d.coverUrl ? '<img src="' + esc(d.coverUrl) + '" alt="">' : esc(U.monogram(d.author))) + '</span>';
+  const sender = (d) => '<span class="av em-av' + (d.coverUrl ? ' img' : '') + '"' + (d.coverUrl ? '' : ' style="background:' + U.avColor(d.author) + '"') + '>' + (d.coverUrl ? '<img src="' + esc(d.coverUrl) + '" alt="">' : esc(U.monogram(d.author))) + '</span>';
   const subjOf = (src, i) => (i > 0 ? '回覆：' : '') + src.titleOf(i);
   function collapsedMsg(d, i) {
     const src = R.reader.src, info = R.reader.info(i), m = chapMin(d, i);
@@ -240,10 +246,12 @@
       '<div class="em-thread">' + prevHtml +
       '<div class="em-msg em-open"><div class="em-head">' + sender(d) +
       '<div class="em-from"><div><b>' + esc(d.author) + '</b>' + (d.source ? '<span class="em-addr">&lt;' + esc(d.source) + '&gt;</span>' : '') + '</div>' +
-      '<div class="em-to">寄給 我' + (i > 0 ? ' · 回覆「' + esc(src.titleOf(i - 1)) + '」' : '') + '</div></div>' +
-      '<div class="em-hr"><span>第 ' + (i + 1) + ' / ' + n + ' 封' + (m ? ' · 約 ' + m + ' 分鐘' : '') + '</span>' +
-      '<button class="icon-btn sm' + (d.isStarred ? ' star-on' : '') + '" data-act="star" data-id="' + d.id + '" title="核心星標">' + ic('star', 18) + '</button>' +
-      '<button class="icon-btn sm" data-act="reply-open" title="回覆（撰寫讀書筆記）">' + ic('reply', 18) + '</button></div></div></div></div>';
+      '<button class="em-to" data-act="menu" data-menu="mailinfo" data-id="' + d.id + '" title="顯示詳細資料">寄給 ' + esc(A.profile().name) + ic('down', 14) + '</button></div>' +
+      '<div class="em-hr"><span>' + U.fmtDate(d.createdAt || d.updatedAt) + '（第 ' + (i + 1) + ' / ' + n + ' 封' + (m ? ' · 約 ' + m + ' 分鐘' : '') + '）</span>' +
+      '<button class="icon-btn sm' + (d.isStarred ? ' star-on' : '') + '" data-act="star" data-id="' + d.id + '" title="' + (d.isStarred ? '移除星號' : '加上星號') + '">' + ic('star', 18) + '</button>' +
+      '<button class="icon-btn sm" data-act="reply-open" title="回覆">' + ic('reply', 18) + '</button>' +
+      '<button class="icon-btn sm em-fwd" data-act="forward" title="轉寄">' + ic('forward', 18) + '</button></div></div>' +
+      (i > 0 ? '<div class="em-subline">回覆「' + esc(src.titleOf(i - 1)) + '」</div>' : '') + '</div></div>';
   };
   G.readerAfter = (d) => {
     const src = R.reader.src; if (!src) return '';
@@ -256,9 +264,9 @@
     let nextHtml;
     if (next.length > 2 && !ui.showLater) nextHtml = next.slice(0, 2).map((k) => collapsedMsg(d, k)).join('') + olderPill(next.length - 2, 'em-later');
     else nextHtml = next.map((k) => collapsedMsg(d, k)).join('');
-    const pills = '<div class="em-pills"><button class="em-pill" data-act="reply-open">' + ic('reply', 18) + '回覆（寫讀書筆記）</button>' +
-      (i < n - 1 ? '<button class="em-pill" data-act="rd-next">' + ic('right', 18) + '下一封：' + esc(src.titleOf(i + 1)) + '</button>' : '<span class="em-end">已讀到最後一封</span>') +
-      (i > 0 ? '<button class="em-pill ghost" data-act="rd-prev">' + ic('left', 18) + '上一封</button>' : '') + '</div>';
+    const pills = '<div class="em-pills"><button class="em-pill" data-act="reply-open">' + ic('reply', 18) + '回覆</button><button class="em-pill" data-act="forward">' + ic('forward', 18) + '轉寄</button>' +
+      (i < n - 1 ? '<button class="em-pill" data-act="rd-next">' + ic('right', 18) + '下一封：' + esc(src.titleOf(i + 1)) + '</button>' : '<span class="em-end">這是郵件串的最後一封</span>') +
+      '' + '</div>';
     return '<div class="em-after">' + attHtml + pills + (nextHtml ? '<div class="em-thread em-next">' + nextHtml + '</div>' : '') + '</div>' + notesThread(d);
   };
   function notesThread(d) {
@@ -271,22 +279,22 @@
       const h = n.highlightId ? A.hl(n.highlightId) : null;
       const kids = A.children(n.id);
       if (!isOpen(n)) {
-        return '<button class="gn gn-c" data-act="gn-toggle" data-id="' + n.id + '"><span class="av">我</span><span class="gn-who">第 ' + (i + 1) + ' 輪筆記' + (kids.length ? ' · ' + (kids.length + 1) + ' 則' : '') + '</span><span class="gn-prev">' + esc(U.firstSentence(n.contentMarkdown, 70)) + '</span><span class="gn-date">' + U.fmtDate(n.createdAt) + '</span></button>';
+        return '<button class="gn gn-c" data-act="gn-toggle" data-id="' + n.id + '"><span class="av me-av">' + esc(U.monogram(A.profile().name)) + '</span><span class="gn-who">' + esc(A.profile().name) + '<small> · 第 ' + (i + 1) + ' 輪</small>' + (kids.length ? ' · ' + (kids.length + 1) + ' 則' : '') + '</span><span class="gn-prev">' + esc(U.firstSentence(n.contentMarkdown, 70)) + '</span><span class="gn-date">' + U.fmtDate(n.createdAt) + '</span></button>';
       }
-      return '<article class="gn gn-o"><header data-act="gn-toggle" data-id="' + n.id + '"><span class="av">我</span><div><b>第 ' + (i + 1) + ' 輪筆記</b><small>' + U.fmtDate(n.createdAt) + '（' + U.fmtRel(n.createdAt) + '）</small></div>' +
+      return '<article class="gn gn-o"><header data-act="gn-toggle" data-id="' + n.id + '"><span class="av me-av">' + esc(U.monogram(A.profile().name)) + '</span><div><b>' + esc(A.profile().name) + '</b><small>第 ' + (i + 1) + ' 輪 · ' + U.fmtDate(n.createdAt) + '（' + U.fmtRel(n.createdAt) + '）</small></div>' +
         '<span class="gn-acts"><button class="icon-btn sm' + (n.isResonated ? ' star-on' : '') + '" data-act="resonate" data-id="' + n.id + '" title="核心洞見">' + ic('star', 16) + '</button>' +
         '<button class="icon-btn sm" data-act="g-reply-to" data-id="' + n.id + '" title="回覆此則">' + ic('reply', 16) + '</button>' +
         '<button class="icon-btn sm" data-act="del-note" data-id="' + n.id + '" title="刪除">' + ic('trash', 16) + '</button></span></header>' +
         (h ? '<button class="gn-quote" data-act="jump-hl" data-id="' + h.id + '"><i class="qdot hl-' + h.color + '"></i>「' + esc(h.quotedText) + '」<small>' + esc(h.chapterTitle || '') + '</small></button>' : '') +
         '<div class="md">' + U.md(n.contentMarkdown) + '</div>' +
-        (kids.length ? '<div class="gn-kids">' + kids.map((k) => '<div class="gn-kid"><span class="av sm">我</span><div><small>' + U.fmtDate(k.createdAt) + '</small><div class="md">' + U.md(k.contentMarkdown) + '</div></div><button class="icon-btn xs" data-act="del-note" data-id="' + k.id + '" title="刪除">' + ic('x', 14) + '</button></div>').join('') + '</div>' : '') +
+        (kids.length ? '<div class="gn-kids">' + kids.map((k) => '<div class="gn-kid"><span class="av sm me-av">' + esc(U.monogram(A.profile().name)) + '</span><div><small>' + U.fmtDate(k.createdAt) + '</small><div class="md">' + U.md(k.contentMarkdown) + '</div></div><button class="icon-btn xs" data-act="del-note" data-id="' + k.id + '" title="刪除">' + ic('x', 14) + '</button></div>').join('') + '</div>' : '') +
         '</article>';
     };
     const pq = S.drafts.pendingQuote[d.id] ? A.hl(S.drafts.pendingQuote[d.id]) : null;
     const parent = ui.replyParent ? A.note(ui.replyParent) : null;
     const open = ui.replyOpen || pq || parent;
     const draft = S.drafts.reply[d.id] || '';
-    return '<section class="g-notes"><div class="g-notes-h"><span>讀書筆記與重讀紀錄</span><small>' + top.length + ' 輪 · ' + A.docNotes(d.id).length + ' 則</small><span class="g-notes-acts"><button class="btn-text sm" data-act="export-doc" data-id="' + d.id + '">' + ic('copy', 16) + '複製 Markdown</button></span></div>' +
+    return '<section class="g-notes"><div class="g-notes-h"><span>我的回覆</span><small>' + top.length + ' 輪 · ' + A.docNotes(d.id).length + ' 則</small><span class="g-notes-acts"><button class="btn-text sm" data-act="export-doc" data-id="' + d.id + '">' + ic('copy', 16) + '複製 Markdown</button></span></div>' +
       top.map(card).join('') +
       (open
         ? '<div class="g-replybox open">' + (parent ? '<div class="g-reply-to">回覆：' + esc(U.firstSentence(parent.contentMarkdown, 40)) + '<button class="icon-btn xs" data-act="g-reply-to" data-id="" title="取消">' + ic('x', 14) + '</button></div>' : '') +

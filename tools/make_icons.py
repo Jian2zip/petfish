@@ -1,5 +1,5 @@
-"""產生 PWA 圖示（無外部套件）：藍底圓角方塊＋白色翻開書本與一條串文線。
-用法：py tools/make_icons.py  （輸出到 icons/）"""
+"""【已停用】舊版 PWA 圖示產生器（藍底書本）。
+自 v8 起 icons/ 改用設計稿提供的四色「J」圖示，請勿再執行本腳本，以免覆蓋。"""
 import os, struct, zlib
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'icons')

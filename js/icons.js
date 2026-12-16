@@ -63,6 +63,14 @@ window.R = window.R || {};
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     layers: '<path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
     chart: '<path d="M3 3v18h18"/><path d="M7 15v3M12 10v8M17 6v12"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    forward: '<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  };
+  /* 品牌標誌：Jmail 四色 J（與 App 圖示一致）；ThreadRead 單色 J——尾端內捲成線軸，象徵思想串 */
+  R.logo = {
+    mail: (s) => '<svg class="ic" width="' + (s || 32) + '" height="' + (s || 32) + '" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="5"><path d="M15.5 12.5h17" stroke="#4285F4"/><path d="M28.5 12.5V28" stroke="#EA4335"/><path d="M28.5 28a7.5 7.5 0 0 1-7.5 7.5" stroke="#FBBC04"/><path d="M21 35.5a7.5 7.5 0 0 1-7.5-7.5" stroke="#34A853"/></g></svg>',
+    social: (s) => '<svg class="ic" width="' + (s || 32) + '" height="' + (s || 32) + '" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M15 10.5h18"/><path d="M28 10.5V29a8 8 0 0 1-16 0c0-4 3-6.5 6.2-6.5 3 0 5 2.2 5 4.8 0 2.4-1.8 4.2-4.2 4.2"/></g></svg>',
   };
   R.ic = function (name, size, cls) {
     const s = size || 20;

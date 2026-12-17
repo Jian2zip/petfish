@@ -139,7 +139,7 @@
       let bar = b.nextElementSibling; if (!bar || !bar.classList.contains('tp-acts')) { bar = document.createElement('div'); bar.className = 'tp-x tp-acts'; b.after(bar); }
       const nrep = A.paraReplies(key);
       const btn = (act, icon, on, n, title) => '<button class="t-act' + (on ? ' on' : '') + '" data-act="' + act + '" data-pk="' + key + '" title="' + title + '" aria-label="' + title + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + ic(icon) + (n ? '<em data-n="' + n + '"></em>' : '') + '</button>';
-      const html = btn('para-like', 'heart', st.like, st.like ? 1 : 0, st.like ? '收回讚' : '讚') + btn('para-reply', 'reply', false, nrep, '回覆') + btn('para-repost', 'repost', st.repost, st.repost ? 1 : 0, st.repost ? '取消轉發' : '轉發') + btn('para-share', 'share', false, 0, '分享（複製引文）') + '<span class="flex1"></span>' + btn('para-save', 'bookmark', st.save, 0, st.save ? '取消收藏' : '收藏');
+      const html = btn('para-like', 'heart', st.like, st.like ? 1 : 0, st.like ? '收回讚' : '讚') + btn('para-reply', 'reply', false, nrep, '回覆') + btn('para-repost', 'repost', st.repost, 0, st.repost ? '取消轉發' : '轉發') + btn('para-share', 'share', false, 0, '分享（複製引文）') + '<span class="flex1"></span>' + btn('para-save', 'bookmark', st.save, 0, st.save ? '取消收藏' : '收藏');
       if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
     });
   };

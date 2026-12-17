@@ -503,6 +503,14 @@ a.wl:hover{text-decoration:underline}
 [data-ui-theme="threads"] .rd-content blockquote{border-left-color:#101010}
 [data-ui-theme="threads"] .rd-navbtn{border-color:#E5E5E5}
 [data-ui-theme="threads"] mark.hl.flash{animation:flashk 1.4s}
+/* ThreadRead 閱讀器：章節內容改為串文格式——奇數段為貼文，其後的偶數段為回文（依段落位置排列，不改動 DOM，劃線與 CFI 不受影響） */
+[data-ui-theme="threads"] .rd-content>*{position:relative;margin:0;font-size:inherit}
+[data-ui-theme="threads"] .rd-content>:nth-child(odd){padding:18px 0 14px 56px;min-height:40px}
+[data-ui-theme="threads"] .rd-content>:nth-child(odd)::before{content:"";position:absolute;left:0;top:18px;width:40px;height:40px;border-radius:50%;background:#101010}
+[data-ui-theme="threads"] .rd-content>:nth-child(odd)::after{content:"";position:absolute;left:19px;top:62px;bottom:0;width:2px;background:#E5E5E5}
+[data-ui-theme="threads"] .rd-content>:nth-child(even){padding:6px 0 20px 56px;border-bottom:1px solid #F0F0F0;color:#444}
+[data-ui-theme="threads"] .rd-content>:nth-child(even)::before{content:"";position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;background:#E5E5E5}
+[data-ui-theme="threads"] .rd-content>:last-child{border-bottom:0}
 @keyframes flashk{0%,60%{box-shadow:0 0 0 3px #101010}100%{box-shadow:none}}
 
 /* 置中撰寫視窗 */
@@ -671,7 +679,7 @@ a.wl:hover{text-decoration:underline}
 .g-avatar{width:40px;height:40px;border-radius:50%;background:#7627BB;color:#fff;font-weight:600;font-size:16px;place-items:center;overflow:hidden;flex:none}
 .g-avatar img{width:100%;height:100%;object-fit:cover}
 .g-avatar.on{background:#0B57D0}
-.g-fab{position:fixed;right:16px;bottom:16px;z-index:20;height:56px;padding:0 20px 0 16px;border-radius:16px;background:var(--bg-cta);color:#001D35;font-weight:500;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.2),0 4px 8px 3px rgba(0,0,0,.1)}
+.g-fab{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:20;height:56px;padding:0 20px 0 16px;border-radius:16px;background:var(--bg-cta);color:#001D35;font-weight:500;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.2),0 4px 8px 3px rgba(0,0,0,.1)}
 .g-nav-extra{flex-direction:column;border-top:1px solid #E1E3E1;margin-top:12px;padding-top:8px}
 
 /* ============ 平板（600–1099px） ============ */

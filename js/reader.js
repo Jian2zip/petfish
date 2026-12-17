@@ -82,7 +82,8 @@
     chapnav.innerHTML =
       (i > 0 ? '<button class="rd-navbtn" data-act="rd-prev">' + R.ic('left', 18) + '<span>上一章<small>' + U.esc(src.titleOf(i - 1)) + '</small></span></button>' : '<span></span>') +
       (i < src.spineCount - 1 ? '<button class="rd-navbtn next" data-act="rd-next"><span>下一章<small>' + U.esc(src.titleOf(i + 1)) + '</small></span>' + R.ic('right', 18) + '</button>' : '<span class="rd-end">全書完</span>');
-    el.scrollTop = 0;
+    const alignMail = opts.align && S.prefs.uiMode === 'gmail';
+    if (!alignMail) el.scrollTop = 0;
     if (opts.toEnd) el.scrollTop = el.scrollHeight;
     if (opts.frag) {
       let t = null;
@@ -91,9 +92,18 @@
     }
     onScroll();
     R.emit();
+    if (alignMail) requestAnimationFrame(() => requestAnimationFrame(() => RD.alignMail(true)));
   };
-  RD.go = (i, frag) => { if (!RD.src) return; RD.renderSpine(U.clamp(i, 0, RD.src.spineCount - 1), { frag }); };
-  RD.next = () => { if (RD.src && RD.spine < RD.src.spineCount - 1) RD.renderSpine(RD.spine + 1); };
+  /* Jmail：切換到下一封時，讓新展開的郵件標題對齊畫面頂端（頁面往上捲動），不停在舊位置或回到串頭 */
+  RD.alignMail = (smooth) => {
+    const m = before.querySelector('.em-msg.em-open');
+    if (!m || !el.isConnected) return;
+    const top = Math.max(0, el.scrollTop + m.getBoundingClientRect().top - el.getBoundingClientRect().top - 8);
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top, behavior: smooth && !calm ? 'smooth' : 'auto' });
+  };
+  RD.go = (i, frag) => { if (!RD.src) return; RD.renderSpine(U.clamp(i, 0, RD.src.spineCount - 1), { frag, align: !frag }); };
+  RD.next = () => { if (RD.src && RD.spine < RD.src.spineCount - 1) RD.renderSpine(RD.spine + 1, { align: true }); };
   RD.prev = (toEnd) => { if (RD.spine > 0) RD.renderSpine(RD.spine - 1, { toEnd }); };
   RD.page = (dir) => {
     const max = el.scrollHeight - el.clientHeight;

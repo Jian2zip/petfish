@@ -132,8 +132,8 @@
     const blocks = dr.blocks.map((b) => b.trim()).filter(Boolean);
     if (!blocks.length && !dr.quote) { U.toast('內容是空的'); return; }
     if (dr.replyTo) {
-      const { docId, noteId } = dr.replyTo;
-      blocks.forEach((b, i) => A.addNote({ bookId: docId, parentNoteId: noteId || null, highlightId: i === 0 && dr.quote && dr.quote.docId === docId ? dr.quote.hlId : undefined, contentMarkdown: b }));
+      const { docId, noteId, paraKey, paraText } = dr.replyTo;
+      blocks.forEach((b, i) => A.addNote({ bookId: docId, parentNoteId: noteId || null, paraKey: i === 0 ? paraKey : undefined, paraText: i === 0 ? paraText : undefined, highlightId: i === 0 && dr.quote && dr.quote.docId === docId ? dr.quote.hlId : undefined, contentMarkdown: b }));
       if (noteId && !S.ui.t.expanded.includes(noteId)) S.ui.t.expanded.push(noteId);
     } else {
       const d = A.saveNoteDoc({ id: dr.docId, title: dr.title, body: blocks[0] || '', tagIds: dr.tagIds, status: 'inbox', quote: dr.quote });
@@ -316,6 +316,10 @@
   }
 
   /* ---------- 點擊事件委派 ---------- */
+  function paraAct(b, f) {
+    const [bookId, spine] = b.dataset.pk.split('|');
+    A.paraToggle(b.dataset.pk, f, { d: bookId, s: +spine, t: R.reader.paraText(b.dataset.pk).slice(0, 90) });
+  }
   const H = {
     mode: (b) => A.setMode(b.dataset.mode),
     menu: (b) => openMenu(b.dataset.menu, b),
@@ -458,7 +462,7 @@
     't-compose': () => ui.openCompose('note', draftEmpty() || S.drafts.compose.replyTo ? {} : null),
     't-tab': (b) => { S.ui.t.tab = b.dataset.tab; R.emit(); },
     't-filter-tag': (b) => { S.ui.t.filterTag = S.ui.t.filterTag === b.dataset.id ? '' : b.dataset.id; S.ui.t.filterDoc = ''; R.emit(); },
-    't-open': (b) => { S.ui.menu = null; A.openDoc(b.dataset.id, b.dataset.hl ? { hlId: b.dataset.hl } : {}); },
+    't-open': (b) => { S.ui.menu = null; A.openDoc(b.dataset.id, b.dataset.hl ? { hlId: b.dataset.hl } : b.dataset.spine != null ? { spine: +b.dataset.spine } : {}); },
     't-focus': (b) => { S.ui.t.view = 'feed'; S.ui.t.tab = 'stream'; S.ui.t.filterDoc = b.dataset.id; S.ui.t.filterTag = ''; const d = A.doc(b.dataset.id); if (d && d.isStarred && d.status !== 'inbox') S.ui.t.tab = 'pinned'; R.emit(); },
     't-reply': (b) => {
       const id = b.dataset.id;
@@ -472,6 +476,12 @@
       else { const n = A.note(id); quote = n.highlightId ? { docId: n.bookId, hlId: n.highlightId } : { docId: n.bookId, noteId: n.id }; }
       ui.openCompose('note', { quote });
     },
+    /* 閱讀器段落互動 */
+    'para-like': (b) => paraAct(b, 'like'),
+    'para-repost': (b) => paraAct(b, 'repost'),
+    'para-save': (b) => paraAct(b, 'save'),
+    'para-reply': (b) => { const [docId] = b.dataset.pk.split('|'); ui.openCompose('note', { replyTo: { docId, noteId: null, paraKey: b.dataset.pk, paraText: R.reader.paraText(b.dataset.pk).slice(0, 140) } }); },
+    'para-share': (b) => { const d = A.doc(b.dataset.pk.split('|')[0]); const tx = R.reader.paraText(b.dataset.pk); if (d && tx) U.copy('> ' + tx + '\n\n— ' + d.author + '，《' + d.title + '》' + (R.reader.chapterTitle() ? '，' + R.reader.chapterTitle() : ''), '已複製引文'); },
     't-export': (b) => { const id = b.dataset.id; const md = b.dataset.kind === 'root' ? A.exportThreadMd(null, id) : A.exportThreadMd(id, A.note(id).bookId); U.copy(md, '已複製 Markdown'); },
     't-expand': (b) => { const e = S.ui.t.expanded, id = b.dataset.id; S.ui.t.expanded = e.includes(id) ? e.filter((x) => x !== id) : e.concat(id); R.emit(); },
     't-toc': () => { S.ui.t.tocOpen = !S.ui.t.tocOpen; R.emit(); },

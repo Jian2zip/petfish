@@ -2,7 +2,7 @@
 (function () {
   const U = R.u;
   const S = (R.S = {
-    docs: [], highlights: [], notes: [], tags: [], glossary: [],
+    docs: [], highlights: [], notes: [], tags: [], glossary: [], para: {},
     prefs: { uiMode: 'gmail', fontSizeTier: 'md', readingFont: 'song', paperSurface: 'pure-white', readingFlow: 'scrolled', sidebarCollapsed: false, profile: { name: '我', handle: 'reader', bio: '在書頁之間寫字的人。' } },
     drafts: { compose: { title: '', tagIds: [], blocks: [''], quote: null, replyTo: null, docId: null }, reply: {}, pendingQuote: {} },
     open: { docId: null, spine: 0 },
@@ -40,6 +40,8 @@
     S.glossary = await R.db.all('glossary');
     const p = await R.db.get('kv', 'prefs');
     if (p) Object.assign(S.prefs, p.value);
+    const pr = await R.db.get('kv', 'para');
+    if (pr && pr.value) S.para = pr.value;
     const d = await R.db.get('kv', 'drafts');
     if (d && d.value) Object.assign(S.drafts, d.value);
     // 附評注的範例論文（舊使用者也會補上一次）
@@ -201,6 +203,24 @@
     save('docs', d);
     R.emit();
   };
+  /* ---------- 段落互動（ThreadRead 閱讀器：每段一格，可按讚／轉發／收藏） ---------- */
+  A.paraKey = (bookId, spine, n) => bookId + '|' + spine + '|' + n;
+  A.para = (k) => S.para[k] || {};
+  A.paraToggle = (k, f, meta) => {
+    const o = S.para[k] || (S.para[k] = {});
+    if (o[f]) delete o[f]; else { o[f] = 1; if (meta) Object.assign(o, meta); }
+    if (!o.like && !o.repost && !o.save) delete S.para[k];
+    R.db.put('kv', { key: 'para', value: S.para });
+    R.emit();
+  };
+  A.paraReplies = (k) => S.notes.filter((n) => n.paraKey === k).length;
+  A.paraEntries = (f) => Object.keys(S.para).filter((k) => S.para[k][f]).map((k) => Object.assign({ key: k }, S.para[k]));
+  /* 個人檔案互動統計：段落、回覆、書籍的互動一併計入 */
+  A.interactionStats = () => {
+    const likes = A.paraEntries('like').length + S.notes.filter((n) => n.isResonated).length + S.docs.filter((d) => d.isStarred && d.status !== 'draft').length;
+    const reposts = A.paraEntries('repost').length + S.docs.filter((d) => d.isNote && d.quote && d.status !== 'draft').length;
+    return { likes, reposts, saves: A.paraEntries('save').length, replies: S.notes.length };
+  };
   A.toggleStar = (id) => { const d = A.doc(id); A.updateDoc(id, { isStarred: !d.isStarred }, true); };
   /* 狀態快照：封存、延後、批次動作都可「復原」 */
   const snap = (ids) => ids.map(A.doc).filter(Boolean).map((d) => ({ id: d.id, status: d.status, isUnread: d.isUnread, snoozeUntil: d.snoozeUntil }));
@@ -243,6 +263,7 @@
   A.deleteDoc = async (id) => {
     const d = A.doc(id); if (!d) return;
     S.docs = S.docs.filter((x) => x.id !== id);
+    if (Object.keys(S.para).some((k) => k.startsWith(id + '|'))) { Object.keys(S.para).forEach((k) => { if (k.startsWith(id + '|')) delete S.para[k]; }); R.db.put('kv', { key: 'para', value: S.para }); }
     S.highlights.filter((h) => h.bookId === id).forEach((h) => R.db.del('highlights', h.id));
     S.notes.filter((n) => n.bookId === id).forEach((n) => R.db.del('notes', n.id));
     S.highlights = S.highlights.filter((h) => h.bookId !== id);

@@ -30,6 +30,7 @@
   RD.mount = (host) => {
     if (!host) return;
     if (el.parentNode !== host) host.appendChild(el);
+    RD.decorate();
     if (pendingAnchor) RD.restoreAnchor();
     else el.scrollTop = savedTop;
   };
@@ -75,6 +76,7 @@
     S.open.spine = i;
     wrapAttachments(i);
     applyHighlights();
+    RD.decorate();
     renderMermaid();
     const imgs = [...content.querySelectorAll('img')];
     if (imgs.length) await Promise.race([Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null))), new Promise((r) => setTimeout(r, 600))]);
@@ -113,6 +115,35 @@
   };
   RD.chapterTitle = () => (RD.src ? RD.src.titleOf(RD.spine) : '');
 
+  /* ---------- ThreadRead：每段落獨立成格（貼文／回文），格下附互動列
+     標頭與互動列皆為 .tp-x 同層元素，不含文字節點（文字用 CSS attr()），CFI 與劃線忽略它們 ---------- */
+  const TP_SKIP = /^(H[1-6]|HR|TABLE|PRE|FIGURE|UL|OL)$/;
+  RD.decorate = () => {
+    if (!RD.doc) return;
+    const on = S.prefs.uiMode === 'threads' && !RD.doc.isNote;
+    if (!on) {
+      if (content.querySelector('.tp-x')) { content.querySelectorAll('.tp-x').forEach((x) => x.remove()); content.querySelectorAll('.tp-cell').forEach((c) => { c.classList.remove('tp-cell', 'tp-post', 'tp-reply'); c.removeAttribute('data-pk'); }); }
+      return;
+    }
+    const author = RD.doc.author || '', mono = U.monogram(author);
+    const blocks = [...content.children].filter((c) => !c.classList.contains('tp-x') && !TP_SKIP.test(c.tagName) && c.textContent.trim());
+    const total = blocks.length;
+    const ic = (n) => R.ic(n, 18);
+    blocks.forEach((b, i) => {
+      const key = A.paraKey(RD.doc.id, RD.spine, i), st = A.para(key), reply = i % 2 === 1;
+      b.classList.add('tp-cell'); b.classList.toggle('tp-post', !reply); b.classList.toggle('tp-reply', reply);
+      b.dataset.pk = key;
+      let head = b.previousElementSibling; if (!head || !head.classList.contains('tp-head')) { head = document.createElement('div'); head.className = 'tp-x tp-head'; b.before(head); }
+      const hh = '<i class="tp-av" data-m="' + U.esc(mono) + '"></i>';
+      if (head.dataset.k !== key + reply) { head.dataset.k = key + reply; head.className = 'tp-x tp-head' + (reply ? ' reply' : ''); head.setAttribute('data-name', author); head.setAttribute('data-meta', (reply ? '回覆 · ' : '') + (i + 1) + ' / ' + total); head.innerHTML = hh; }
+      let bar = b.nextElementSibling; if (!bar || !bar.classList.contains('tp-acts')) { bar = document.createElement('div'); bar.className = 'tp-x tp-acts'; b.after(bar); }
+      const nrep = A.paraReplies(key);
+      const btn = (act, icon, on, n, title) => '<button class="t-act' + (on ? ' on' : '') + '" data-act="' + act + '" data-pk="' + key + '" title="' + title + '" aria-label="' + title + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + ic(icon) + (n ? '<em data-n="' + n + '"></em>' : '') + '</button>';
+      const html = btn('para-like', 'heart', st.like, st.like ? 1 : 0, st.like ? '收回讚' : '讚') + btn('para-reply', 'reply', false, nrep, '回覆') + btn('para-repost', 'repost', st.repost, st.repost ? 1 : 0, st.repost ? '取消轉發' : '轉發') + btn('para-share', 'share', false, 0, '分享（複製引文）') + '<span class="flex1"></span>' + btn('para-save', 'bookmark', st.save, 0, st.save ? '取消收藏' : '收藏');
+      if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+    });
+  };
+  RD.paraText = (key) => { const b = content.querySelector('[data-pk="' + CSS.escape(key) + '"]'); return b ? b.textContent.replace(/\s+/g, ' ').trim() : ''; };
   /* ---------- 圖片 → 郵件附件（以 span 包覆，不新增文字節點，CFI 文字偏移不變） ---------- */
   RD.attachments = [];
   function wrapAttachments(spine) {
@@ -227,7 +258,8 @@
 
   /* ---------- CFI ---------- */
   const isHl = (n) => n && n.nodeType === 1 && n.tagName === 'MARK' && n.hasAttribute('data-hl');
-  const kids = (p) => [...p.children].filter((c) => !isHl(c));
+  const isTp = (n) => n && n.nodeType === 1 && n.classList.contains('tp-x');
+  const kids = (p) => [...p.children].filter((c) => !isHl(c) && !isTp(c));
   function pathOf(node) {
     const steps = [];
     while (node && node !== content) {
@@ -245,6 +277,8 @@
   function anchorOf(node) {
     let n = node.nodeType === 3 ? node.parentElement : node;
     while (n && isHl(n)) n = n.parentElement;
+    const tp = n && n.closest && n.closest('.tp-x');
+    if (tp) n = tp.classList.contains('tp-head') ? tp.nextElementSibling : tp.previousElementSibling;
     return n && content.contains(n) ? n : content;
   }
   function lenTo(a, node, off) { const r = document.createRange(); r.setStart(a, 0); r.setEnd(node, off); return r.toString().length; }

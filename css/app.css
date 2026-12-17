@@ -462,13 +462,6 @@ a.wl:hover{text-decoration:underline}
 .t-bm{padding:14px 0;border-bottom:1px solid var(--border-hairline)}
 .t-bm-src{font-size:13px;color:#777;margin-bottom:4px;cursor:pointer}
 .t-bm-src:hover{color:#101010}
-.t-graph{width:100%;height:auto;margin:12px 0;border:1px solid #F0F0F0;border-radius:16px;background:#FCFCFC}
-.t-graph line{stroke:#D5D5D5;stroke-width:1.5}
-.t-graph .gn-node{cursor:pointer}
-.t-graph circle{fill:#101010;stroke:#fff;stroke-width:3}
-.t-graph .note circle{fill:#fff;stroke:#101010;stroke-width:2}
-.t-graph text{font-size:11px;fill:#555;font-family:var(--font-ui)}
-.t-graph .gn-node:hover text{fill:#101010;font-weight:600}
 .t-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #F0F0F0;border-radius:16px;overflow:hidden}
 .t-stat{padding:16px;border-right:1px solid #F0F0F0;border-bottom:1px solid #F0F0F0;display:flex;flex-direction:column;gap:2px}
 .t-stat:nth-child(3n){border-right:0}
@@ -898,8 +891,6 @@ pre.mermaid{background:none;text-align:center;font-family:var(--font-ui)!importa
 pre.mermaid:not([data-processed]):not(.mermaid-off){color:transparent;min-height:60px}
 pre.mermaid.mermaid-off{color:inherit;text-align:left;background:rgba(0,0,0,.04);padding:8px 10px;border-radius:8px;white-space:pre-wrap}
 pre.mermaid svg{max-width:100%;height:auto}
-.t-graph-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
-.t-graph-note{font-size:12px;color:#777;margin:8px 0 0}
 .dlg-btns.col{flex-direction:column;align-items:stretch}
 .dlg-btns.col button{justify-content:center}
 .drop-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -907,6 +898,3 @@ pre.mermaid svg{max-width:100%;height:auto}
 .g-nav>*{flex:none}
 .g-nav{scrollbar-width:thin}
 
-.t-graph.big circle{stroke-width:1.5}
-.t-graph.big line{stroke:#E3E3E3;stroke-width:1}
-.t-graph.big text{font-size:10px;paint-order:stroke;stroke:#FCFCFC;stroke-width:3px}

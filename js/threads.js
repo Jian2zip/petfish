@@ -9,7 +9,7 @@
     const view = ui.view;
     return '<div class="t-app">' + rail() + mnav() +
       '<main class="t-main" ><div class="t-col">' +
-      '<div class="t-mlogo" title="ThreadRead"><button class="t-ib t-mbtn" data-act="t-view" data-v="graph" title="知識圖譜">' + ic('graph', 22) + '</button>' + R.logo.social(30) + '<button class="t-ib t-mbtn" data-act="mode" data-mode="gmail" title="切換至 Jmail">' + ic('swap', 22) + '</button></div>' +
+      '<div class="t-mlogo" title="ThreadRead"><button class="t-ib t-mbtn" data-act="t-view" data-v="graph" title="閱讀概覽">' + ic('graph', 22) + '</button>' + R.logo.social(30) + '<button class="t-ib t-mbtn" data-act="mode" data-mode="gmail" title="切換至 Jmail">' + ic('swap', 22) + '</button></div>' +
       (view === 'search' ? searchView() : view === 'bookmarks' ? bookmarksView() : view === 'graph' ? graphView() : view === 'profile' ? profileView() : feedView()) +
       '</div></main>' +
       (ui.readerOpen && S.open.docId ? readerOverlay() : '') +
@@ -19,7 +19,7 @@
   function rail() {
     const b = (k, icon, label, act) => '<button class="t-rail-btn' + (t().view === k ? ' on' : '') + (k === 'compose' ? ' compose' : '') + '" data-act="' + (act || 't-view') + '" data-v="' + k + '" title="' + label + '">' + ic(icon, 24) + '</button>';
     return '<aside class="t-rail"><button class="t-logo" data-act="t-view" data-v="feed" title="ThreadRead 首頁">' + R.logo.social(34) + '</button>' +
-      '<div class="t-rail-mid">' + b('feed', 'home', '首頁') + b('search', 'search', '搜尋（/）') + b('compose', 'plus', '建立串文（c）', 't-compose') + b('bookmarks', 'bookmark', '書籤') + b('graph', 'graph', '知識圖譜') + b('profile', 'user', '個人檔案') + '</div>' +
+      '<div class="t-rail-mid">' + b('feed', 'home', '首頁') + b('search', 'search', '搜尋（/）') + b('compose', 'plus', '建立串文（c）', 't-compose') + b('bookmarks', 'bookmark', '書籤') + b('graph', 'graph', '閱讀概覽') + b('profile', 'user', '個人檔案') + '</div>' +
       '<div class="t-rail-bot"><button class="t-rail-btn t-tier" data-act="menu" data-menu="tierpop" title="字級 A- / A / A+">' + '<span class="t-aa">' + ({ sm: 'A-', md: 'A', lg: 'A+' })[S.prefs.fontSizeTier] + '</span></button>' +
       '<button class="t-rail-btn" data-act="mode" data-mode="gmail" title="切換至 Jmail（Ctrl+Shift+U）">' + ic('swap', 22) + '</button></div></aside>';
   }
@@ -167,68 +167,18 @@
       (!notes.length && !books.length ? '<div class="t-empty"><p>點任一串文的愛心，或點兩下貼文，就會收進這裡。</p></div>' : '');
   }
 
-  /* ---------- Knowledge Graph ---------- */
+  /* ---------- 閱讀概覽 ---------- */
   function graphView() {
     const all = S.docs.filter((d) => d.status !== 'draft');
-    const gt = t().graphTag || '';
-    const pool = gt ? all.filter((d) => d.tagIds.includes(gt)) : all;
-    const CAP = 140;
-    const docs = pool.length > CAP ? pool.map((d) => [d, A.degree(d.id)]).sort((a, b) => b[1] - a[1]).slice(0, CAP).map((x) => x[0]) : pool;
-    const inSet = new Set(docs.map((d) => d.id));
-    const edges = [], seen = new Set();
-    docs.forEach((d) => A.outLinks(d.id).forEach((x) => { if (!inSet.has(x.id)) return; const key = d.id < x.id ? d.id + '|' + x.id : x.id + '|' + d.id; if (!seen.has(key)) { seen.add(key); edges.push([d.id, x.id]); } }));
-    const tagBar = '<div class="t-graph-tags"><button class="fchip' + (gt ? '' : ' on') + '" data-act="t-graph-tag" data-id="">全部</button>' +
-      S.tags.filter((tg) => all.some((d) => d.tagIds.includes(tg.id))).map((tg) => '<button class="fchip' + (gt === tg.id ? ' on' : '') + '" data-act="t-graph-tag" data-id="' + tg.id + '">' + esc(tg.name) + '</button>').join('') + '</div>' +
-      (pool.length > CAP ? '<p class="t-graph-note">節點較多，僅顯示連結最多的 ' + CAP + ' 篇（共 ' + pool.length + ' 篇）；選擇主題可縮小範圍。</p>' : '');
-    const big = docs.length > 40;
-    const W = 620, H = big ? 620 : 440;
-    const key = docs.map((d) => d.id).join() + '|' + edges.length + '|' + H;
-    const pos = layoutCache.key === key ? layoutCache.pos : (layoutCache = { key, pos: layout(docs, edges, W, H, big) }).pos;
-    const degOf = new Map();
-    edges.forEach(([a, b]) => { degOf.set(a, (degOf.get(a) || 0) + 1); degOf.set(b, (degOf.get(b) || 0) + 1); });
-    const deg = (id) => degOf.get(id) || 0;
-    const labelled = new Set(docs.slice().sort((a, b) => deg(b.id) - deg(a.id)).slice(0, big ? 30 : docs.length).map((d) => d.id));
-    const svg = '<svg class="t-graph' + (big ? ' big' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="雙向連結圖譜">' +
-      edges.map((e) => '<line x1="' + pos[e[0]].x + '" y1="' + pos[e[0]].y + '" x2="' + pos[e[1]].x + '" y2="' + pos[e[1]].y + '"/>').join('') +
-      docs.map((d) => { const p = pos[d.id], r = big ? 3 + Math.min(9, Math.sqrt(deg(d.id)) * 1.6) : 6 + Math.min(14, A.docHls(d.id).length * 2 + A.docNotes(d.id).length + deg(d.id) * 2); const head = d.title.split(/[：:—]/)[0].trim(); const lbl = /^[\x00-\x7F]/.test(head) ? (head.length > 22 ? head.slice(0, 21) + '…' : head) : head.slice(0, 12);
-        return '<g class="gn-node' + (d.isNote ? ' note' : '') + '" data-act="t-open" data-id="' + d.id + '"><title>' + esc(d.title) + '</title><circle cx="' + p.x + '" cy="' + p.y + '" r="' + r.toFixed(1) + '"/>' + (labelled.has(d.id) ? '<text x="' + p.x + '" y="' + (p.y + r + 12) + '" text-anchor="middle">' + esc(lbl) + '</text>' : '') + '</g>'; }).join('') + '</svg>';
     const hl = S.highlights.length, nt = S.notes.length, res = S.notes.filter((n) => n.isResonated).length;
     const mins = Math.round(S.docs.reduce((a, d) => a + (d.estimatedMinutes || 0) * (d.progressPercent || 0) / 100, 0));
     const done = S.docs.filter((d) => d.status === 'archived' || d.progressPercent >= 100).length;
     const stat = (n, l) => '<div class="t-stat"><b>' + n + '</b><span>' + l + '</span></div>';
     const tagRows = S.tags.map((tg) => ({ tg, n: S.docs.filter((d) => d.tagIds.includes(tg.id)).length })).filter((r) => r.n);
     const maxN = Math.max(1, ...tagRows.map((r) => r.n));
-    return '<div class="t-page-h"><h2>知識圖譜</h2><p>' + docs.length + ' 個節點 · ' + edges.length + ' 條雙向連結</p></div>' + tagBar + svg +
+    return '<div class="t-page-h"><h2>閱讀概覽</h2><p>' + all.length + ' 份文獻與筆記</p></div>' +
       '<div class="t-stats">' + stat(all.filter((d) => !d.isNote && !d.vault).length, '書目文獻') + stat(all.filter((d) => d.vault).length, 'Obsidian 筆記') + stat(hl, '劃線金句') + stat(nt, '思想鏈筆記') + stat(res, '核心洞見') + stat(U.fmtMin(mins), '累計閱讀') + stat(done, '已讀完') + '</div>' +
       '<div class="t-sec">主題分布</div><div class="t-bars">' + tagRows.map((r) => '<div class="t-bar"><span>' + esc(r.tg.name) + '</span><i style="width:' + (r.n / maxN) * 100 + '%"></i><b>' + r.n + '</b></div>').join('') + '</div>';
-  }
-  let layoutCache = { key: '' };
-  function layout(nodes, edges, W, H, big) {
-    const REP = big ? 700 : 2600, SPRING = big ? 55 : 120, ITER = big ? 160 : 220, PAD = big ? 20 : 50;
-    const pos = {};
-    const n = nodes.length;
-    nodes.forEach((d, i) => { const a = (i / n) * Math.PI * 2; pos[d.id] = { x: W / 2 + Math.cos(a) * W * 0.32, y: H / 2 + Math.sin(a) * H * 0.32, vx: 0, vy: 0 }; });
-    for (let it = 0; it < ITER; it++) {
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-        const a = pos[nodes[i].id], b = pos[nodes[j].id];
-        let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.01;
-        const f = REP / d2, dist = Math.sqrt(d2);
-        a.vx += (dx / dist) * f; a.vy += (dy / dist) * f; b.vx -= (dx / dist) * f; b.vy -= (dy / dist) * f;
-      }
-      edges.forEach(([x, y]) => {
-        const a = pos[x], b = pos[y];
-        const dx = b.x - a.x, dy = b.y - a.y, dist = Math.sqrt(dx * dx + dy * dy) || 1, f = (dist - SPRING) * 0.02;
-        a.vx += (dx / dist) * f; a.vy += (dy / dist) * f; b.vx -= (dx / dist) * f; b.vy -= (dy / dist) * f;
-      });
-      nodes.forEach((d) => {
-        const p = pos[d.id];
-        p.vx += (W / 2 - p.x) * 0.004; p.vy += (H / 2 - p.y) * 0.004;
-        p.x = U.clamp(p.x + p.vx * 0.5, PAD, W - PAD); p.y = U.clamp(p.y + p.vy * 0.5, PAD, H - PAD);
-        p.vx *= 0.6; p.vy *= 0.6;
-      });
-    }
-    Object.values(pos).forEach((p) => { p.x = Math.round(p.x); p.y = Math.round(p.y); });
-    return pos;
   }
 
   /* ---------- 全屏極簡 EPUB 閱讀覆蓋層 ---------- */

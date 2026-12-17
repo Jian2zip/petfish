@@ -474,7 +474,6 @@
     },
     't-export': (b) => { const id = b.dataset.id; const md = b.dataset.kind === 'root' ? A.exportThreadMd(null, id) : A.exportThreadMd(id, A.note(id).bookId); U.copy(md, '已複製 Markdown'); },
     't-expand': (b) => { const e = S.ui.t.expanded, id = b.dataset.id; S.ui.t.expanded = e.includes(id) ? e.filter((x) => x !== id) : e.concat(id); R.emit(); },
-    't-graph-tag': (b) => { S.ui.t.graphTag = b.dataset.id; R.emit(); },
     't-toc': () => { S.ui.t.tocOpen = !S.ui.t.tocOpen; R.emit(); },
     't-modal-back': (b, e) => { if (e.target === b) ui.closeCompose(true); },
     't-modal-cancel': () => ui.closeCompose(true),

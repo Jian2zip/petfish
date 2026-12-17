@@ -1,4 +1,12 @@
 /* 共用字體與三段閱讀字級 Token（規格書 §3.1、§7.2） */
+/* 粉圓（jf open 粉圓 2.0，SIL OFL 1.1）：自行託管，見 fonts/OFL.txt */
+@font-face {
+  font-family: "Open Huninn";
+  src: url("../fonts/jf-openhuninn-2.0.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
   --font-ui: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
@@ -80,6 +88,9 @@
 .tc-teal   { --tag-bg: #E4F7FB; --tag-fg: #007B83; }
 
 /* 閱讀字體選擇（讀者於設定中切換，見 js/reader.js applyFont） */
+:root[data-reading-font="huninn"] {
+  --font-reading: "Open Huninn", "Noto Serif TC", "Georgia", serif;
+}
 :root[data-reading-font="iansui"] {
   --font-reading: "Iansui", "Noto Serif TC", "Source Han Serif TC", "Georgia", serif;
 }

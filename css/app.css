@@ -512,8 +512,8 @@ a.wl:hover{text-decoration:underline}
 [data-ui-theme="threads"] .rd-content .tp-acts .t-act em::after{content:attr(data-n);color:#777}
 [data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-like"].on{color:#FF3040}
 [data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-like"].on svg{fill:#FF3040;stroke:#FF3040}
-[data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-repost"].on{color:#1D9BF0}
-[data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-repost"].on svg{fill:none;stroke:#1D9BF0}
+[data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-repost"].on{color:#101010}
+[data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-repost"].on svg{fill:none;stroke:#101010;stroke-width:2.6}
 [data-ui-theme="threads"] .rd-content .tp-acts .t-act[data-act="para-save"].on svg{fill:#101010;stroke:#101010}
 @media (max-width:599px){[data-ui-theme="threads"] .rd-content .tp-acts .t-act{min-width:40px;height:40px}}
 [data-ui-theme="threads"] .rd-content>h1,[data-ui-theme="threads"] .rd-content>h2,[data-ui-theme="threads"] .rd-content>h3{padding:24px 0 8px 56px;border-bottom:1px solid #EFEFEF}

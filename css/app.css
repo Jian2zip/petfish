@@ -904,3 +904,15 @@ pre.mermaid svg{max-width:100%;height:auto}
 .g-nav>*{flex:none}
 .g-nav{scrollbar-width:thin}
 
+
+/* 分享面板 */
+.dlg.sh{width:440px}
+.dlg.sh h3{margin:0 0 12px}
+.sh-prev{border:1px solid #E5E5E5;border-radius:12px;overflow:hidden;background:#fafafa;aspect-ratio:4/5;max-height:46vh;display:grid;place-items:center;margin:0 auto 14px}
+.sh-prev img{display:block;max-width:100%;max-height:46vh;object-fit:contain}
+.sh-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sh-sub{font-size:12px;color:#777;margin:16px 0 8px}
+.sh-links{display:flex;flex-wrap:wrap;gap:8px}
+.sh-l{padding:7px 14px;border:1px solid #E5E5E5;border-radius:9999px;font-size:13px;color:inherit;text-decoration:none}
+.sh-l:hover{background:#F5F5F5}
+.dlg.sh .dlg-btns{margin-top:14px}

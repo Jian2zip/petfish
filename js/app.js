@@ -481,7 +481,7 @@
     'para-repost': (b) => paraAct(b, 'repost'),
     'para-save': (b) => paraAct(b, 'save'),
     'para-reply': (b) => { const [docId] = b.dataset.pk.split('|'); ui.openCompose('note', { replyTo: { docId, noteId: null, paraKey: b.dataset.pk, paraText: R.reader.paraText(b.dataset.pk).slice(0, 140) } }); },
-    'para-share': (b) => { const d = A.doc(b.dataset.pk.split('|')[0]); const tx = R.reader.paraText(b.dataset.pk); if (d && tx) U.copy('> ' + tx + '\n\n— ' + d.author + '，《' + d.title + '》' + (R.reader.chapterTitle() ? '，' + R.reader.chapterTitle() : ''), '已複製引文'); },
+    'para-share': (b) => { const d = A.doc(b.dataset.pk.split('|')[0]); const tx = R.reader.paraText(b.dataset.pk); if (d && tx) R.share.open({ text: tx, author: d.author, title: d.title.split('（')[0], chapter: R.reader.chapterTitle() }); },
     't-export': (b) => { const id = b.dataset.id; const md = b.dataset.kind === 'root' ? A.exportThreadMd(null, id) : A.exportThreadMd(id, A.note(id).bookId); U.copy(md, '已複製 Markdown'); },
     't-expand': (b) => { const e = S.ui.t.expanded, id = b.dataset.id; S.ui.t.expanded = e.includes(id) ? e.filter((x) => x !== id) : e.concat(id); R.emit(); },
     't-toc': () => { S.ui.t.tocOpen = !S.ui.t.tocOpen; R.emit(); },

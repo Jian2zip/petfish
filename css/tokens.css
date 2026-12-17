@@ -78,3 +78,8 @@
 .tc-orange { --tag-bg: #FEF7E0; --tag-fg: #B06000; }
 .tc-red    { --tag-bg: #FCE8E6; --tag-fg: #C5221F; }
 .tc-teal   { --tag-bg: #E4F7FB; --tag-fg: #007B83; }
+
+/* 閱讀字體選擇（讀者於設定中切換，見 js/reader.js applyFont） */
+:root[data-reading-font="iansui"] {
+  --font-reading: "Iansui", "Noto Serif TC", "Source Han Serif TC", "Georgia", serif;
+}

@@ -22,6 +22,7 @@
     RD.restoreAnchor();
   };
   RD.applyPaper = (p) => { el.setAttribute('data-paper', p); };
+  RD.applyFont = (f) => { document.documentElement.setAttribute('data-reading-font', f || 'song'); };
   RD.applyFlow = (f) => { el.classList.toggle('paginated', f === 'paginated'); };
 
   /* ---------- 掛載（殼層每次重繪後呼叫） ---------- */
@@ -572,4 +573,5 @@
   };
 
   RD.applyPaper(S.prefs.paperSurface);
+  RD.applyFont(S.prefs.readingFont);
 })();

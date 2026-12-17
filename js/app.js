@@ -52,7 +52,7 @@
     let html = '';
     const item = (act, label, extra, icon) => '<button class="mi" data-act="' + act + '" ' + (extra || '') + '>' + (icon ? ic(icon, 18) : '') + '<span>' + label + '</span></button>';
     if (m.kind === 'prefs') {
-      html = '<div class="mh">閱讀字級</div>' + R.v.tierSeg('wide') + '<div class="mh">護眼底色</div>' + R.v.paperSeg() + '<div class="mh">閱讀流</div>' + R.v.flowSeg() + '<p class="mnote">快捷鍵 Ctrl/Cmd + 1 / 2 / 3（或 Alt + 1 / 2 / 3）</p>';
+      html = '<div class="mh">閱讀字級</div>' + R.v.tierSeg('wide') + '<div class="mh">閱讀字體</div>' + R.v.fontSeg() + '<div class="mh">護眼底色</div>' + R.v.paperSeg() + '<div class="mh">閱讀流</div>' + R.v.flowSeg() + '<p class="mnote">快捷鍵 Ctrl/Cmd + 1 / 2 / 3（或 Alt + 1 / 2 / 3）</p>';
     } else if (m.kind === 'tierpop') {
       html = '<div class="t-tierpop">' + [['sm', 'A-', '15px'], ['md', 'A', '18px'], ['lg', 'A+', '22px']].map(([k, l, s]) => '<button class="' + (S.prefs.fontSizeTier === k ? 'on' : '') + '" data-act="tier" data-tier="' + k + '"><b>' + l + '</b><small>' + s + '</small></button>').join('') + '</div>';
     } else if (m.kind === 'settings') {
@@ -85,7 +85,7 @@
         '<div class="mfoot"><button class="btn-text sm" data-act="tf-clear">清除篩選</button></div>';
     } else if (m.kind === 'tools') {
       html = item('drawer', 'EPUB 目錄（TOC）', 'data-k="toc"', 'toc') + item('drawer', '雙向連結', 'data-k="links"', 'link') + item('drawer', '番茄鐘', 'data-k="pomo"', 'timer') + item('drawer', '術語詞典', 'data-k="dict"', 'dict') +
-        '<div class="mh">閱讀字級</div>' + R.v.tierSeg('wide') + '<div class="mh">護眼底色</div>' + R.v.paperSeg() +
+        '<div class="mh">閱讀字級</div>' + R.v.tierSeg('wide') + '<div class="mh">閱讀字體</div>' + R.v.fontSeg() + '<div class="mh">護眼底色</div>' + R.v.paperSeg() +
         '<div class="mfoot">' + item('mode', '切換至 ThreadRead', 'data-mode="threads"', 'swap') + '</div>';
     } else if (m.kind === 'mailinfo') {
       const d = A.doc(m.id), src = R.reader.src, sp = R.reader.spine;
@@ -383,6 +383,7 @@
     'bs-go': (b) => { const bs = S.ui.g.bookSearch, r = bs.results[+b.dataset.i]; R.reader.goToText(r.spine, bs.q, r.nth); },
     tier: (b) => A.setPref('fontSizeTier', b.dataset.tier),
     paper: (b) => A.setPref('paperSurface', b.dataset.paper),
+    font: (b) => A.setPref('readingFont', b.dataset.font),
     flow: (b) => A.setPref('readingFlow', b.dataset.flow),
     drawer: (b) => { S.ui.menu = null; S.ui.g.drawer = S.ui.g.drawer === b.dataset.k ? null : b.dataset.k; R.emit(); },
     'toc-go': (b) => { R.reader.go(+b.dataset.spine, b.dataset.frag); if (mode() === 'threads') { S.ui.t.tocOpen = false; R.emit(); } },
@@ -661,6 +662,7 @@
     document.documentElement.setAttribute('data-ui-theme', S.prefs.uiMode);
     document.documentElement.setAttribute('data-font-tier', S.prefs.fontSizeTier);
     R.reader.applyPaper(S.prefs.paperSurface);
+    R.reader.applyFont(S.prefs.readingFont);
     R.reader.applyFlow(S.prefs.readingFlow);
     R.app.render();
     /* PWA：離線快取（沙盒環境不允許時自動略過）；以 PWA 開啟 .epub 檔時直接匯入 */

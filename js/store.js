@@ -3,7 +3,7 @@
   const U = R.u;
   const S = (R.S = {
     docs: [], highlights: [], notes: [], tags: [], glossary: [],
-    prefs: { uiMode: 'gmail', fontSizeTier: 'md', paperSurface: 'pure-white', readingFlow: 'scrolled', sidebarCollapsed: false, profile: { name: '我', handle: 'reader', bio: '在書頁之間寫字的人。' } },
+    prefs: { uiMode: 'gmail', fontSizeTier: 'md', readingFont: 'song', paperSurface: 'pure-white', readingFlow: 'scrolled', sidebarCollapsed: false, profile: { name: '我', handle: 'reader', bio: '在書頁之間寫字的人。' } },
     drafts: { compose: { title: '', tagIds: [], blocks: [''], quote: null, replyTo: null, docId: null }, reply: {}, pendingQuote: {} },
     open: { docId: null, spine: 0 },
     ui: {
@@ -158,6 +158,7 @@
     S.prefs[k] = v; savePrefs();
     if (k === 'fontSizeTier') R.reader.applyTier(v);
     else if (k === 'paperSurface') R.reader.applyPaper(v);
+    else if (k === 'readingFont') R.reader.applyFont(v);
     else if (k === 'readingFlow') R.reader.applyFlow(v);
     R.emit();
   };

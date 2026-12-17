@@ -56,7 +56,7 @@ Jmail 是一款為深度閱讀者打造的電子書閱讀與知識筆記 App。�
 | 粉圓（jf open 粉圓 2.0） | 圓潤的黑體風格，筆畫較粗 | 想要柔和、輕鬆的閱讀感受 |
 | 芫荽（Iansui） | 另一種中文字型風格 | 想換個閱讀感受時 |
 
-宋體與芫荽由 Google Fonts 提供，首次載入需要網路連線；若離線且字型尚未取得，會改用系統字體顯示。粉圓由本網站自行託管（`fonts/jf-openhuninn-2.0.woff2`），無需外部連線。
+簡體中文內容會自動使用思源宋體簡體（Noto Serif SC），無需另行設定。宋體與芫荽由 Google Fonts 提供，首次載入需要網路連線；若離線且字型尚未取得，會改用系統字體顯示。粉圓由本網站自行託管（`fonts/jf-openhuninn-2.0.woff2`），無需外部連線。
 
 **授權**：粉圓為 jf open 粉圓 2.0，由 justfont CO.,LTD. 發布，採 SIL Open Font License 1.1；其中漢字部分衍生自 Kosugi Maru（Apache-2.0）。授權全文見 `fonts/OFL.txt`。
 

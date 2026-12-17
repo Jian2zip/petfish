@@ -2,7 +2,7 @@
 用法：python3 tools/make_icons.py   （需要 Pillow；輸出到 icons/）
 
 J 的幾何以 512 × 512 座標系定義（與設計稿相同比例），再依各圖示的比例放大，
-讓字形佔滿方塊的大部分面積（約為方塊高度的 72%），接近系統內建 App 圖示的視覺比例。
+讓字形佔滿方塊的大部分面積（約為方塊高度的 62%），接近系統內建 App 圖示的視覺比例。
 """
 import math
 import os
@@ -21,6 +21,7 @@ BAR = (158, 128, 376, 180)          # 藍色橫槓（圓角矩形）
 STEM_X, STEM_TOP, STEM_END = 303, 154, 302   # 紅色直桿中心線 x、頂端、底端圓心 y
 ARC_C, ARC_R, ARC_W = (229, 302), 74, 52     # 底部弧線：圓心、中線半徑、線寬
 GLYPH_CENTER = (255, 265)           # 字形外框中心（原稿）
+OPTICAL = (6, 5)                    # 視覺置中補償（512 座標系）：J 的鉤向左伸出、重量在右上，整體右移、略下移
 
 
 def draw_icon(size, scale, tile='round'):
@@ -29,7 +30,7 @@ def draw_icon(size, scale, tile='round'):
     k = s / 512.0
 
     def T(x, y):  # 原稿座標 → 畫布座標（字形置中並放大）
-        return ((256 + (x - GLYPH_CENTER[0]) * scale) * k, (256 + (y - GLYPH_CENTER[1]) * scale) * k)
+        return ((256 + OPTICAL[0] + (x - GLYPH_CENTER[0]) * scale) * k, (256 + OPTICAL[1] + (y - GLYPH_CENTER[1]) * scale) * k)
 
     def L(v):  # 長度換算
         return v * scale * k
@@ -78,13 +79,13 @@ def draw_icon(size, scale, tile='round'):
 
 
 # (檔名, 邊長, J 放大倍率, 底板)
-# any 圖示：J 約佔方塊高度 72%；maskable 需留安全區（圓形遮罩 80%），倍率較小；
+# any 圖示：J 約佔方塊高度 62%；maskable 需留安全區（圓形遮罩 80%），倍率較小；
 # apple-touch-icon 由 iOS 自行套圓角，使用滿版不透明白底。
 ICONS = [
-    ('icon-192.png', 192, 1.35, 'round'),
-    ('icon-512.png', 512, 1.35, 'round'),
-    ('icon-maskable-512.png', 512, 1.15, 'full'),
-    ('apple-touch-icon.png', 180, 1.35, 'full'),
+    ('icon-192.png', 192, 1.15, 'round'),
+    ('icon-512.png', 512, 1.15, 'round'),
+    ('icon-maskable-512.png', 512, 0.98, 'full'),
+    ('apple-touch-icon.png', 180, 1.15, 'full'),
 ]
 
 if __name__ == '__main__':

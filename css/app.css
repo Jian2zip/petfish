@@ -344,6 +344,7 @@ a.wl:hover{text-decoration:underline}
 .t-logo{height:48px;width:48px;display:grid;place-items:center;color:#101010;border-radius:12px;transition:transform .15s}
 .t-logo:hover{transform:scale(1.06)}
 .t-mlogo{display:none}
+.t-mnav{display:none}
 .t-app{touch-action:manipulation}
 .like-burst{position:fixed;z-index:120;pointer-events:none;animation:burst .8s ease-out forwards}
 @keyframes burst{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.15);opacity:1}30%{transform:scale(.95)}45%{transform:scale(1)}80%{opacity:1}100%{transform:scale(1) translateY(-24px);opacity:0}}
@@ -675,7 +676,7 @@ a.wl:hover{text-decoration:underline}
 [data-ui-theme="gmail"] .rd-content figure{margin:0 0 var(--reader-para-gap)}
 
 /* 手機／平板專用元件（桌面隱藏） */
-.g-avatar,.g-fab,.g-tools-btn,.g-scrim,.g-nav-extra{display:none}
+.g-avatar,.g-fab,.g-tools-btn,.g-scrim,.g-nav-extra,.g-top-av,.g-mnav,.g-sect{display:none}
 .g-avatar{width:40px;height:40px;border-radius:50%;background:#7627BB;color:#fff;font-weight:600;font-size:16px;place-items:center;overflow:hidden;flex:none}
 .g-avatar img{width:100%;height:100%;object-fit:cover}
 .g-avatar.on{background:#0B57D0}
@@ -707,21 +708,34 @@ a.wl:hover{text-decoration:underline}
 /* ============ 手機（≤599px）：Gmail 行動版版型 ============ */
 @media (max-width:599px){
   body{font-size:15px}
-  .g-app{grid-template-rows:60px minmax(0,1fr)}
+  .g-app{grid-template-rows:auto minmax(0,1fr)}
   .g-app.is-reading{grid-template-rows:minmax(0,1fr)}
   .g-app.is-reading .g-top{display:none}
   .g-app.is-reading .g-card{border-radius:0}
-  .g-top{padding:8px;gap:4px}
+  /* 行動版 Gmail 樣式：單一圓角搜尋膠囊（漢堡選單／搜尋／頭像）、卡片式列表、浮動底部導覽 */
+  .g-top{margin:8px 12px 4px;padding:0 8px 0 4px;gap:0;height:52px;border-radius:9999px;background:var(--bg-search)}
+  .g-brand{width:auto}
   .g-logo{display:none}
-  .g-search{height:44px;padding-left:12px}
+  .g-search{height:100%;padding:0 4px 0 8px;background:none;box-shadow:none;max-width:none}
+  .g-search:focus-within{background:none;box-shadow:none}
+  .g-search>svg{display:none}
   .g-search input{font-size:16px}
-  .g-actions [data-act="pick-file"],.g-actions [data-menu="prefs"],.g-actions [data-menu="settings"]{display:none}
-  .g-mode-pill{margin-right:0}
+  .g-actions [data-act="pick-file"],.g-actions [data-menu="prefs"],.g-actions [data-menu="settings"]:not(.g-top-av),.g-mode-pill{display:none}
+  .g-top-av{display:grid;width:36px;height:36px;border-radius:50%;background:#0B57D0;color:#fff;font-weight:600;font-size:14px;place-items:center}
+  .g-sect{display:block;padding:12px 20px 4px;font-size:22px;line-height:1.3;font-weight:500;color:var(--text-primary)}
+  .g-bar:not(.has-sel){display:none}
+  .g-fab{bottom:calc(92px + env(safe-area-inset-bottom,0px));right:20px}
+  .g-tabs{border-bottom:0}
+  .g-rows{padding:4px 0 calc(170px + env(safe-area-inset-bottom,0px))}
+  .g-mnav{display:flex;position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:64px;padding:6px;align-items:center;justify-content:space-between;gap:4px;border-radius:32px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 28px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);z-index:20}
+  .g-mn-btn{flex:1;height:52px;border-radius:26px;display:grid;place-items:center;color:#444746;position:relative;transition:background .15s,color .15s}
+  .g-mn-btn.on{background:#D3E3FD;color:#041E49}
+  .g-mn-badge{position:absolute;top:0;left:calc(50% + 2px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#D93025;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;border:2px solid #fff;box-sizing:content-box}
   .g-body,.g-body.collapsed{grid-template-columns:minmax(0,1fr)}
   .g-body .g-nav{display:none}
   .g-body.nav-open .g-nav{display:flex;width:min(300px,85vw)}
   .g-rail{display:none}
-  .g-card{margin:0;border-radius:16px 16px 0 0}
+  .g-card{margin:0;border-radius:0;background:transparent}
   .g-body.dw-open .g-scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.32)}
   .g-drawer.open{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:72dvh;border-radius:16px 16px 0 0;z-index:36}
   .g-dw-h,.g-dw-b{width:100%}
@@ -733,11 +747,13 @@ a.wl:hover{text-decoration:underline}
   .g-tab{gap:6px;padding:0 8px;max-width:none;flex:1;justify-content:center}
   .g-tab small,.g-tab .g-tab-n{display:none}
   .g-tab svg{width:18px;height:18px}
-  .g-row,.g-row.unread{grid-template-columns:60px minmax(0,1fr) auto;grid-template-areas:"ctrl author meta" "ctrl main main";height:auto;padding:12px 12px 12px 0;align-items:start;row-gap:2px}
+  .g-row,.g-row.unread{grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"ctrl author meta" "ctrl main main";height:auto;margin:0 12px 4px;padding:14px 14px 14px 0;align-items:start;row-gap:2px;border-bottom:0;border-radius:16px}
+  .g-row.unread{background:#fff}
+  .g-row.sel{background:#C2DBFF}
   .g-row:hover{box-shadow:none}
   .g-c-ctrl{grid-area:ctrl;justify-content:center;padding:0}
   .g-c-ctrl .cb{display:none}
-  .g-avatar{display:grid}
+  .g-avatar{display:grid;width:48px;height:48px;font-size:19px}
   .g-c-ctrl .star{position:absolute;right:6px;bottom:6px}
   .g-c-author{grid-area:author;display:block;font-size:15px;padding-right:8px}
   .g-c-meta{grid-area:meta}
@@ -771,16 +787,20 @@ a.wl:hover{text-decoration:underline}
   .menu{max-width:calc(100vw - 16px)}
   .sel-pop button span{display:none}
   .dlg-wide{width:100%}
-  #toast{left:8px;right:8px;bottom:84px;max-width:none;white-space:normal}
-  [data-ui-theme="threads"] #toast{left:50%;right:auto;bottom:76px;max-width:calc(100vw - 32px)}
+  #toast{left:8px;right:8px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:none;white-space:normal}
+  [data-ui-theme="threads"] #toast{left:50%;right:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px)}
 
   /* Threads 手機版：底部分頁列 */
-  .t-rail{top:auto;width:100%;height:60px;flex-direction:row;justify-content:space-around;padding:0 4px;border-top:1px solid #F0F0F0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px)}
-  .t-rail-mid,.t-rail-bot{flex-direction:row;gap:0}
-  .t-rail-btn{width:46px;height:46px}
-  .t-logo,.t-tier{display:none}
-  .t-mlogo{display:flex;justify-content:center;padding:10px 0 2px;color:#101010}
-  .t-main{margin-left:0;padding:0 12px 72px}
+  .t-rail{display:none}
+  .t-mnav{display:flex;position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:64px;padding:6px;align-items:center;justify-content:space-between;gap:2px;border-radius:32px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 28px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);z-index:12}
+  .t-mn-btn{flex:1;height:52px;border-radius:26px;display:grid;place-items:center;color:#8E8E93;transition:background .15s,color .15s}
+  .t-mn-btn.on{background:rgba(0,0,0,.07);color:#101010}
+  .t-mn-btn.plus{color:#101010}
+  .t-mn-btn .av{width:30px;height:30px;font-size:12px}
+  .t-mn-btn.on .av{box-shadow:0 0 0 2px #101010}
+  .t-mlogo{display:flex;align-items:center;justify-content:space-between;padding:8px 0 2px;color:#101010}
+  .t-mbtn{width:40px;height:40px;color:#101010}
+  .t-main{margin-left:0;padding:0 12px calc(104px + env(safe-area-inset-bottom,0px))}
   .t-tab{font-size:14px}
   .t-filter span{display:none}
   .t-modal-back{padding:0}

@@ -7,9 +7,9 @@
   T.render = () => {
     const ui = t();
     const view = ui.view;
-    return '<div class="t-app">' + rail() +
+    return '<div class="t-app">' + rail() + mnav() +
       '<main class="t-main" ><div class="t-col">' +
-      '<div class="t-mlogo" title="ThreadRead">' + R.logo.social(30) + '</div>' +
+      '<div class="t-mlogo" title="ThreadRead"><button class="t-ib t-mbtn" data-act="t-view" data-v="graph" title="知識圖譜">' + ic('graph', 22) + '</button>' + R.logo.social(30) + '<button class="t-ib t-mbtn" data-act="mode" data-mode="gmail" title="切換至 Jmail">' + ic('swap', 22) + '</button></div>' +
       (view === 'search' ? searchView() : view === 'bookmarks' ? bookmarksView() : view === 'graph' ? graphView() : view === 'profile' ? profileView() : feedView()) +
       '</div></main>' +
       (ui.readerOpen && S.open.docId ? readerOverlay() : '') +
@@ -22,6 +22,12 @@
       '<div class="t-rail-mid">' + b('feed', 'home', '首頁') + b('search', 'search', '搜尋（/）') + b('compose', 'plus', '建立串文（c）', 't-compose') + b('bookmarks', 'bookmark', '書籤') + b('graph', 'graph', '知識圖譜') + b('profile', 'user', '個人檔案') + '</div>' +
       '<div class="t-rail-bot"><button class="t-rail-btn t-tier" data-act="menu" data-menu="tierpop" title="字級 A- / A / A+">' + '<span class="t-aa">' + ({ sm: 'A-', md: 'A', lg: 'A+' })[S.prefs.fontSizeTier] + '</span></button>' +
       '<button class="t-rail-btn" data-act="mode" data-mode="gmail" title="切換至 Jmail（Ctrl+Shift+U）">' + ic('swap', 22) + '</button></div></aside>';
+  }
+  /* 手機版：浮動圓角膠囊導覽（首頁、搜尋、建立、按讚、個人） */
+  function mnav() {
+    const v = t().view;
+    const b = (k, inner, label, act) => '<button class="t-mn-btn' + (v === k ? ' on' : '') + (k === 'compose' ? ' plus' : '') + '" data-act="' + (act || 't-view') + '" data-v="' + k + '" title="' + label + '" aria-label="' + label + '">' + inner + '</button>';
+    return '<nav class="t-mnav" aria-label="主要導覽">' + b('feed', ic('home', 24), '首頁') + b('search', ic('search', 24), '搜尋') + b('compose', ic('plus', 26), '建立串文', 't-compose') + b('bookmarks', ic('heart', 24), '已按讚') + b('profile', meAv('mn'), '個人檔案') + '</nav>';
   }
   const me = () => A.profile();
   const meAv = (cls) => '<span class="av me ' + (cls || '') + '">' + esc(U.monogram(me().name)) + '</span>';

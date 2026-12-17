@@ -62,8 +62,20 @@
       '<aside class="g-drawer' + (ui.drawer ? ' open' : '') + '" aria-label="輔助工具">' + (ui.drawer ? drawer() : '') + '</aside>' +
       rail() + '</div>' +
       (!reading && !ui.compose ? '<button class="g-fab" data-act="compose" data-tab="note" title="匯入 / 新增筆記">' + ic('pencil', 22) + '<span>撰寫</span></button>' : '') +
-      compose() + '</div>';
+      (!reading ? mnav() : '') + compose() + '</div>';
   };
+
+  /* 手機版：浮動圓角膠囊導覽（收件匣、已加星號、切換至 ThreadRead） */
+  function mnav() {
+    const ui = g(), c = A.counts();
+    const on = (k) => (ui.nav === k && !S.ui.search && !ui.tagFilter.length ? ' on' : '');
+    const badge = (n) => n ? '<span class="g-mn-badge">' + (n > 99 ? '99+' : n) + '</span>' : '';
+    return '<nav class="g-mnav" aria-label="主要導覽">' +
+      '<button class="g-mn-btn' + on('inbox') + '" data-act="nav" data-nav="inbox" title="收件匣" aria-label="收件匣">' + ic('mail', 24) + badge(c.inbox) + '</button>' +
+      '<button class="g-mn-btn' + on('starred') + '" data-act="nav" data-nav="starred" title="已加星號" aria-label="已加星號">' + ic('star', 24) + '</button>' +
+      '<button class="g-mn-btn" data-act="mode" data-mode="threads" title="切換至 ThreadRead" aria-label="切換至 ThreadRead">' + ic('swap', 24) + '</button>' +
+      '</nav>';
+  }
 
   function top() {
     return '<header class="g-top">' +
@@ -73,6 +85,7 @@
       (S.ui.search ? '<button class="icon-btn sm" data-act="clear-search" title="清除">' + ic('x', 18) + '</button>' : '') +
       '<button class="icon-btn sm" data-act="menu" data-menu="filter" title="顯示搜尋選項">' + ic('sliders', 20) + '</button></div>' +
       '<div class="g-actions">' +
+      '<button class="g-top-av" data-act="menu" data-menu="settings" title="設定">' + esc(U.monogram(A.profile().name)) + '</button>' +
       '<button class="g-mode-pill" data-act="mode" data-mode="threads" title="切換至 ThreadRead（Ctrl+Shift+U）">' + ic('swap', 18) + '<span>ThreadRead</span></button>' +
       '<button class="icon-btn" data-act="pick-file" title="匯入 EPUB">' + ic('upload', 20) + '</button>' +
       '<button class="icon-btn" data-act="menu" data-menu="prefs" title="閱讀偏好（字級與護眼底色）">' + ic('type', 20) + '</button>' +
@@ -124,8 +137,10 @@
     const allSel = pageIds.length && pageIds.every((id) => sel.includes(id));
     const from = total ? ui.page * PER_PAGE + 1 : 0, to = Math.min(total, (ui.page + 1) * PER_PAGE);
     const heading = S.ui.search ? '搜尋「' + esc(S.ui.search) + '」' : ui.tagFilter.length ? '標籤：' + ui.tagFilter.map((t) => esc((A.tag(t) || {}).name)).join(' ∩ ') : '';
+    const navName = ({ inbox: '收件匣', starred: '已加星號', snoozed: '已延後', archived: '封存', drafts: '草稿' })[ui.nav] || '收件匣';
     return '<div class="g-list">' +
-      '<div class="g-bar">' +
+      '<div class="g-sect">' + (heading || navName) + '</div>' +
+      '<div class="g-bar' + (sel.length ? ' has-sel' : '') + '">' +
       '<div class="g-bar-l">' +
       (quotes ? '' : '<div class="g-selall"><button class="cb' + (allSel ? ' on' : sel.length ? ' some' : '') + '" data-act="sel-all" title="全選">' + ic(allSel ? 'check' : 'minus', 14) + '</button><button class="icon-btn xs" data-act="menu" data-menu="selmenu" title="選取">' + ic('down', 16) + '</button></div>') +
       '<button class="icon-btn" data-act="refresh" title="重新整理">' + ic('refresh', 18) + '</button>' +

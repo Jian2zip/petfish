@@ -9,8 +9,8 @@
     const view = ui.view;
     return '<div class="t-app">' + rail() + mnav() +
       '<main class="t-main" ><div class="t-col">' +
-      '<div class="t-mlogo" title="ThreadRead"><button class="t-ib t-mbtn" data-act="t-view" data-v="graph" title="閱讀概覽">' + ic('graph', 22) + '</button>' + R.logo.social(30) + '<button class="t-ib t-mbtn" data-act="mode" data-mode="gmail" title="切換至 Jmail">' + ic('swap', 22) + '</button></div>' +
-      (view === 'search' ? searchView() : view === 'bookmarks' ? bookmarksView() : view === 'graph' ? graphView() : view === 'profile' ? profileView() : feedView()) +
+      '<div class="t-mlogo" title="ThreadRead"><span class="t-mbtn" aria-hidden="true"></span>' + R.logo.social(30) + '<button class="t-ib t-mbtn" data-act="mode" data-mode="gmail" title="切換至 Jmail">' + ic('swap', 22) + '</button></div>' +
+      (view === 'search' ? searchView() : view === 'bookmarks' ? bookmarksView() : view === 'profile' ? profileView() : feedView()) +
       '</div></main>' +
       (ui.readerOpen && S.open.docId ? readerOverlay() : '') +
       (ui.modal ? composeModal() : '') + '</div>';
@@ -19,7 +19,7 @@
   function rail() {
     const b = (k, icon, label, act) => '<button class="t-rail-btn' + (t().view === k ? ' on' : '') + (k === 'compose' ? ' compose' : '') + '" data-act="' + (act || 't-view') + '" data-v="' + k + '" title="' + label + '">' + ic(icon, 24) + '</button>';
     return '<aside class="t-rail"><button class="t-logo" data-act="t-view" data-v="feed" title="ThreadRead 首頁">' + R.logo.social(34) + '</button>' +
-      '<div class="t-rail-mid">' + b('feed', 'home', '首頁') + b('search', 'search', '搜尋（/）') + b('compose', 'plus', '建立串文（c）', 't-compose') + b('bookmarks', 'bookmark', '書籤') + b('graph', 'graph', '閱讀概覽') + b('profile', 'user', '個人檔案') + '</div>' +
+      '<div class="t-rail-mid">' + b('feed', 'home', '首頁') + b('search', 'search', '搜尋（/）') + b('compose', 'plus', '建立串文（c）', 't-compose') + b('bookmarks', 'bookmark', '書籤') + b('profile', 'user', '個人檔案') + '</div>' +
       '<div class="t-rail-bot"><button class="t-rail-btn t-tier" data-act="menu" data-menu="tierpop" title="字級 A- / A / A+">' + '<span class="t-aa">' + ({ sm: 'A-', md: 'A', lg: 'A+' })[S.prefs.fontSizeTier] + '</span></button>' +
       '<button class="t-rail-btn" data-act="mode" data-mode="gmail" title="切換至 Jmail（Ctrl+Shift+U）">' + ic('swap', 22) + '</button></div></aside>';
   }
@@ -165,20 +165,6 @@
       sec('按讚的回覆', notes.map((n) => { const d = A.doc(n.bookId); return '<div class="t-bm"><div class="t-bm-src" data-act="t-focus" data-id="' + n.bookId + '">' + esc(d ? d.title : '') + '</div><div class="t-text md note">' + U.md(n.contentMarkdown) + '</div>' + actions('note', n.id, true) + '</div>'; })) +
       sec('按讚的書', books.map((d) => '<button class="t-res" data-act="t-open" data-id="' + d.id + '">' + avatarFor(d) + '<span><b>' + esc(d.title) + '</b><small>' + esc(d.author) + ' · ' + Math.round(d.progressPercent || 0) + '%</small></span></button>')) +
       (!notes.length && !books.length ? '<div class="t-empty"><p>點任一串文的愛心，或點兩下貼文，就會收進這裡。</p></div>' : '');
-  }
-
-  /* ---------- 閱讀概覽 ---------- */
-  function graphView() {
-    const all = S.docs.filter((d) => d.status !== 'draft');
-    const hl = S.highlights.length, nt = S.notes.length, res = S.notes.filter((n) => n.isResonated).length;
-    const mins = Math.round(S.docs.reduce((a, d) => a + (d.estimatedMinutes || 0) * (d.progressPercent || 0) / 100, 0));
-    const done = S.docs.filter((d) => d.status === 'archived' || d.progressPercent >= 100).length;
-    const stat = (n, l) => '<div class="t-stat"><b>' + n + '</b><span>' + l + '</span></div>';
-    const tagRows = S.tags.map((tg) => ({ tg, n: S.docs.filter((d) => d.tagIds.includes(tg.id)).length })).filter((r) => r.n);
-    const maxN = Math.max(1, ...tagRows.map((r) => r.n));
-    return '<div class="t-page-h"><h2>閱讀概覽</h2><p>' + all.length + ' 份文獻與筆記</p></div>' +
-      '<div class="t-stats">' + stat(all.filter((d) => !d.isNote && !d.vault).length, '書目文獻') + stat(all.filter((d) => d.vault).length, 'Obsidian 筆記') + stat(hl, '劃線金句') + stat(nt, '思想鏈筆記') + stat(res, '核心洞見') + stat(U.fmtMin(mins), '累計閱讀') + stat(done, '已讀完') + '</div>' +
-      '<div class="t-sec">主題分布</div><div class="t-bars">' + tagRows.map((r) => '<div class="t-bar"><span>' + esc(r.tg.name) + '</span><i style="width:' + (r.n / maxN) * 100 + '%"></i><b>' + r.n + '</b></div>').join('') + '</div>';
   }
 
   /* ---------- 全屏極簡 EPUB 閱讀覆蓋層 ---------- */

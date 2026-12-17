@@ -53,7 +53,7 @@
   function avatarFor(d) {
     if (d.isNote) return meAv();
     if (d.coverUrl) return '<span class="av img"><img src="' + esc(d.coverUrl) + '" alt=""></span>';
-    return '<span class="av mono">' + esc(U.monogram(d.author)) + '</span>';
+    return '<span class="av mono" style="background:' + U.avatarColor(d.author) + ';color:#fff">' + esc(U.initials(d.author)) + '</span>';
   }
   function pill(d) {
     const tg = d.tagIds.map((x) => A.tag(x)).filter(Boolean)[0];

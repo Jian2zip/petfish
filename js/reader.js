@@ -125,7 +125,7 @@
       if (content.querySelector('.tp-x')) { content.querySelectorAll('.tp-x').forEach((x) => x.remove()); content.querySelectorAll('.tp-cell').forEach((c) => { c.classList.remove('tp-cell', 'tp-post', 'tp-reply'); c.removeAttribute('data-pk'); }); }
       return;
     }
-    const author = RD.doc.author || '', mono = U.monogram(author);
+    const author = RD.doc.author || '', mono = U.initials(author), avc = U.avatarColor(author), cover = RD.doc.coverUrl || '';
     const blocks = [...content.children].filter((c) => !c.classList.contains('tp-x') && !TP_SKIP.test(c.tagName) && c.textContent.trim());
     const total = blocks.length;
     const ic = (n) => R.ic(n, 18);
@@ -134,8 +134,8 @@
       b.classList.add('tp-cell'); b.classList.toggle('tp-post', !reply); b.classList.toggle('tp-reply', reply);
       b.dataset.pk = key;
       let head = b.previousElementSibling; if (!head || !head.classList.contains('tp-head')) { head = document.createElement('div'); head.className = 'tp-x tp-head'; b.before(head); }
-      const hh = '<i class="tp-av" data-m="' + U.esc(mono) + '"></i>';
-      if (head.dataset.k !== key + reply) { head.dataset.k = key + reply; head.className = 'tp-x tp-head' + (reply ? ' reply' : ''); head.setAttribute('data-name', author); head.setAttribute('data-meta', (reply ? '回覆 · ' : '') + (i + 1) + ' / ' + total); head.innerHTML = hh; }
+      const hh = '<i class="tp-av' + (cover ? ' img' : '') + '" data-m="' + U.esc(mono) + '"></i>';
+      if (head.dataset.k !== key + reply) { head.dataset.k = key + reply; head.style.setProperty('--av', avc); if (cover) head.style.setProperty('--cv', 'url("' + cover + '")'); else head.style.removeProperty('--cv'); head.className = 'tp-x tp-head' + (reply ? ' reply' : ''); head.setAttribute('data-name', author); head.setAttribute('data-meta', (reply ? '回覆 · ' : '') + (i + 1) + ' / ' + total); head.innerHTML = hh; }
       let bar = b.nextElementSibling; if (!bar || !bar.classList.contains('tp-acts')) { bar = document.createElement('div'); bar.className = 'tp-x tp-acts'; b.after(bar); }
       const nrep = A.paraReplies(key);
       const btn = (act, icon, on, n, title) => '<button class="t-act' + (on ? ' on' : '') + '" data-act="' + act + '" data-pk="' + key + '" title="' + title + '" aria-label="' + title + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + ic(icon) + (n ? '<em data-n="' + n + '"></em>' : '') + '</button>';

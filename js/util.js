@@ -315,5 +315,13 @@
   /* 寄件者頭像色：依名稱雜湊取固定色，同一作者永遠同色 */
   const AV = ['#1A73E8', '#D93025', '#188038', '#E37400', '#9334E6', '#12858A', '#B3261E', '#5F6368', '#C2185B', '#3F51B5'];
   U.avColor = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return AV[h % AV.length]; };
+  /* 頭像字母：拉丁姓名取首尾單字的首字母，中文姓名取第一字；底色依姓名固定配色 */
+  U.initials = (s) => {
+    const t = String(s || '?').replace(/[（(].*?[）)]/g, '').trim() || '?';
+    if (/^[A-Za-z]/.test(t)) { const w = t.split(/[\s.]+/).filter((x) => /^[A-Za-z]/.test(x)); return (w.length > 1 ? w[0][0] + w[w.length - 1][0] : w[0].slice(0, 2)).toUpperCase(); }
+    return [...t][0];
+  };
+  const AVC = ['#7C5CFC', '#2F80ED', '#0E9F8E', '#D9822B', '#C2410C', '#B83280', '#4F6B3A', '#3B4A5A'];
+  U.avatarColor = (s) => { let h = 0; for (const c of String(s || '')) h = (h * 31 + c.codePointAt(0)) >>> 0; return AVC[h % AVC.length]; };
   U.monogram = (s) => { const t = String(s || '?').trim(); return /^[A-Za-z]/.test(t) ? t[0].toUpperCase() : t[0] || '?'; };
 })();

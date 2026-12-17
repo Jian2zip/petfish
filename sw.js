@@ -1,5 +1,5 @@
 /* 離線快取（網路優先）：有網路時一律向伺服器重新驗證取得最新版，離線時改用快取，讓 PWA 在手機上可離線開啟 */
-const CACHE = 'jmail-v22';
+const CACHE = 'jmail-v23';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/app.css',

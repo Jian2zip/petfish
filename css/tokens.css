@@ -10,7 +10,7 @@
 :root {
   color-scheme: light;
   --font-ui: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
-  --font-reading: "Noto Serif TC", "Source Han Serif TC", "Georgia", "PMingLiU", serif;
+  --font-reading: "Noto Serif TC", "Noto Serif SC", "Source Han Serif TC", "Source Han Serif SC", "Georgia", "PMingLiU", serif;
   --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
 
   /* 預設：中段字級 (md) */
@@ -89,8 +89,8 @@
 
 /* 閱讀字體選擇（讀者於設定中切換，見 js/reader.js applyFont） */
 :root[data-reading-font="huninn"] {
-  --font-reading: "Open Huninn", "Noto Serif TC", "Georgia", serif;
+  --font-reading: "Open Huninn", "Noto Serif TC", "Noto Serif SC", "Georgia", serif;
 }
 :root[data-reading-font="iansui"] {
-  --font-reading: "Iansui", "Noto Serif TC", "Source Han Serif TC", "Georgia", serif;
+  --font-reading: "Iansui", "Noto Serif TC", "Noto Serif SC", "Source Han Serif TC", "Georgia", serif;
 }

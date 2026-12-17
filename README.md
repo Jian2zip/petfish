@@ -95,6 +95,10 @@ Jmail 是一款為深度閱讀者打造的電子書閱讀與知識筆記 App。�
 
 ---
 
+## 內建參考讀物
+
+首次開啟時，書庫會自動匯入七部公有領域作品，標記為「參考讀物」，可直接試用劃線、批註與字體切換：《論語》、《道德經》、《孫子兵法》、《詩經》、《吶喊》（魯迅）、*Pride and Prejudice*（Jane Austen）、*Meditations*（Marcus Aurelius）。電子書取自 [Project Gutenberg](https://www.gutenberg.org/)，檔案存放於 `books/`；書單由 `books/index.json` 定義，不需要時可在書庫中刪除。
+
 ## 三步開始
 
 1. **開啟 Jmail**。第一次使用會看到幾本範例書，裡面已經有劃線、評注與多輪筆記，可以先隨意點點看。

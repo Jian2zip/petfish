@@ -15,6 +15,8 @@
       const focus = ae && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') ? { id: ae.id, s: ae.selectionStart, e: ae.selectionEnd } : null;
       R.reader.beforeRender();
       document.documentElement.setAttribute('data-ui-theme', mode());
+      const fav = document.getElementById('favicon');
+      if (fav) { const f = mode() === 'gmail' ? 'icons/favicon-32.png?v=27' : 'icons/threadread-32.png?v=27'; if (fav.getAttribute('href') !== f) fav.setAttribute('href', f); }
       const tc = document.querySelector('meta[name="theme-color"]');
       if (tc) tc.content = mode() === 'gmail' ? '#F6F8FC' : '#FFFFFF';
       root.innerHTML = mode() === 'gmail' ? R.gmail.render() : R.threads.render();

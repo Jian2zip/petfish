@@ -7,7 +7,7 @@
   /* ---------- 共用小元件（Threads 亦使用） ---------- */
   const V = (R.v = {});
   V.tagChips = (ids, cls) => ids.map((id) => A.tag(id)).filter(Boolean).map((t) => '<span class="chip ' + (cls || '') + ' tc-' + t.color + '">' + esc(t.name) + '</span>').join('');
-  V.fileChip = (d) => '<span class="filechip">' + ({ epub: 'EPUB', pdf: 'PDF', md: 'MD', web: 'WEB' })[d.format] + (d.pageCount && d.format !== 'md' ? ' ' + d.pageCount + 'p' : '') + (d.annotations ? ' · 評注' : '') + '</span>';
+  V.fileChip = (d) => '<span class="filechip">' + ({ epub: 'EPUB', pdf: 'PDF', md: 'MD', web: 'WEB' })[d.format] + (d.annotations ? ' · 評注' : '') + '</span>';
   V.tierSeg = (cls) => '<div class="seg ' + (cls || '') + '" role="group" aria-label="閱讀字級">' + [['sm', '小'], ['md', '中'], ['lg', '大']].map(([k, l]) => '<button class="' + (S.prefs.fontSizeTier === k ? 'on' : '') + '" data-act="tier" data-tier="' + k + '" title="' + ({ sm: '小（15px）Ctrl+1', md: '中（18px）Ctrl+2', lg: '大（22px）Ctrl+3' })[k] + '">' + l + '</button>').join('') + '</div>';
   /* 閱讀字體：宋體、粉圓、芫荽 */
   V.fontSeg = () => '<div class="seg wide" role="group" aria-label="閱讀字體">' + [['song', '宋體'], ['huninn', '粉圓'], ['iansui', '芫荽']].map(([k, l]) => '<button class="' + ((S.prefs.readingFont || 'song') === k ? 'on' : '') + '" data-act="font" data-font="' + k + '">' + l + '</button>').join('') + '</div>';

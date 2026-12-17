@@ -16,7 +16,7 @@
       R.reader.beforeRender();
       document.documentElement.setAttribute('data-ui-theme', mode());
       const fav = document.getElementById('favicon');
-      if (fav) { const f = mode() === 'gmail' ? 'icons/favicon-32.png?v=28' : 'icons/threadread-32.png?v=28'; if (fav.getAttribute('href') !== f) fav.setAttribute('href', f); }
+      if (fav) { const f = mode() === 'gmail' ? 'icons/favicon-32.png?v=29' : 'icons/threadread-32.png?v=29'; if (fav.getAttribute('href') !== f) fav.setAttribute('href', f); }
       const tc = document.querySelector('meta[name="theme-color"]');
       if (tc) tc.content = mode() === 'gmail' ? '#F6F8FC' : '#FFFFFF';
       root.innerHTML = mode() === 'gmail' ? R.gmail.render() : R.threads.render();
@@ -95,7 +95,7 @@
       html = '<table class="mi-tbl">' + row('寄件者：', '<b>' + esc(d.author) + '</b>' + (d.source ? ' &lt;' + esc(d.source) + '&gt;' : '')) + row('收件者：', esc(A.profile().name)) +
         row('日期：', esc(new Date(d.createdAt || d.updatedAt || Date.now()).toLocaleString('zh-TW', { dateStyle: 'long', timeStyle: 'short' }))) +
         row('主旨：', esc(src ? (sp > 0 ? '回覆：' : '') + src.titleOf(sp) : d.title)) + row('郵件串：', esc(d.title)) +
-        row('進度：', (src ? '第 ' + (sp + 1) + ' / ' + src.spineCount + ' 封 · ' : '') + Math.round(R.reader.progress()) + '%') + row('格式：', d.format.toUpperCase() + (d.pageCount ? ' · ' + d.pageCount + ' 頁' : '')) + '</table>';
+        row('進度：', (src ? '第 ' + (sp + 1) + ' / ' + src.spineCount + ' 封 · ' : '') + Math.round(R.reader.progress()) + '%') + row('格式：', d.format.toUpperCase()) + '</table>';
     } else if (m.kind === 'quotepick') {
       html = '<div class="mh">引用書庫文獻</div>' + S.docs.filter((d) => d.status !== 'draft').map((d) => '<button class="mi" data-act="qp" data-id="' + d.id + '"><span>' + esc(d.title) + '<small>' + esc(d.author) + '</small></span></button>').join('');
     }

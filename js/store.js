@@ -50,20 +50,13 @@
       const out = await A.importFiles([new File([R.sample.annotatedMd], '演算法策展與品味的再分配.md', { type: 'text/markdown' })], { quiet: true });
       if (out[0]) { out[0].isSample = true; out[0].source = '範例文化研究期刊 · 第 12 卷'; save('docs', out[0]); }
     }
-    // 參考讀物：首次啟動時從 books/ 匯入公有領域 EPUB（失敗不標記，下次啟動再試）
-    if (!(await R.db.get('kv', 'seed-refbooks'))) {
-      try {
-        const idx = await (await fetch('books/index.json', { cache: 'no-cache' })).json();
-        const tag = A.addTag(idx.tag);
-        for (const b of idx.books) {
-          const r = await fetch('books/' + b.file);
-          if (!r.ok) throw new Error(b.file);
-          const out = await A.importFiles([new File([await r.arrayBuffer()], b.file, { type: 'application/epub+zip' })], { quiet: true });
-          const d = out[0];
-          if (d) { d.isReference = true; d.source = b.source; d.title = b.title || d.title; d.author = b.author || d.author; d.excerptSummary = b.summary || d.excerptSummary; if (tag && !d.tagIds.includes(tag.id)) d.tagIds.push(tag.id); save('docs', d); }
-        }
-        await R.db.put('kv', { key: 'seed-refbooks', value: true });
-      } catch (e) { console.warn('參考讀物匯入未完成', e); }
+    // 已移除「參考讀物」：清除先前自動匯入的書與標籤（只執行一次）
+    if (!(await R.db.get('kv', 'ref-removed'))) {
+      const refs = S.docs.filter((d) => d.isReference).map((d) => d.id);
+      for (const id of refs) await A.deleteDoc(id);
+      const tg = S.tags.find((t) => t.name === '參考讀物');
+      if (tg && !S.docs.some((d) => d.tagIds.includes(tg.id))) A.deleteTag(tg.id);
+      await R.db.put('kv', { key: 'ref-removed', value: true });
     }
     // 範例書內文更新時同步（保留進度、劃線與筆記）
     S.docs.forEach((doc) => {
